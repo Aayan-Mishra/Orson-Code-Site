@@ -39,7 +39,7 @@ export function Nav() {
 export function Footer() {
   return <footer className="bg-black py-14"><div className="wrap flex flex-col gap-x-16 gap-y-8 text-[14px] text-faint md:flex-row md:items-start">
     <span className="flex items-center gap-2.5 text-[16px]"><Mark className="size-[18px]" /><Name /></span>
-    <p className="max-w-[58ch] md:mr-auto">Claude Code, Codex, Antigravity, Grok Build, Muse Code, OpenCode, Devin and Ollama are names and logos of their owners, who have nothing to do with Orson Code.</p>
+    <p className="max-w-[58ch] md:mr-auto">Claude Code, Codex, Antigravity, Grok Build, Muse Code, OpenCode, Devin, Hermes Agent and Ollama are names and logos of their owners, who have nothing to do with Orson Code.</p>
     <div className="flex flex-wrap gap-x-7 gap-y-3 whitespace-nowrap"><ReadInstaller className="hover:text-ink" /><Link href="/credits" className="hover:text-ink">Credits</Link></div>
   </div></footer>;
 }

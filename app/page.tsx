@@ -8,7 +8,7 @@ import { Shell } from "@/components/shell";
 import { Sky } from "@/components/sky";
 import { Themes } from "@/components/themes";
 
-const AGENTS = [["claude", "Claude Code"], ["codex", "Codex"], ["antigravity", "Antigravity"], ["grok", "Grok Build"], ["muse", "Muse Code"], ["opencode", "OpenCode"], ["devin", "Devin"], ["ollama", "Local models"]] as const;
+const AGENTS = [["claude", "Claude Code"], ["codex", "Codex"], ["antigravity", "Antigravity"], ["grok", "Grok Build"], ["muse", "Muse Code"], ["opencode", "OpenCode"], ["devin", "Devin"], ["hermes", "Hermes Agent"], ["ollama", "Local models"]] as const;
 const FACTS = [
   ["Your own accounts", "Orson runs the real programs. You sign in with their makers, and Orson never asks for a password."],
   ["Or no account at all", "With Ollama, one click downloads a model that fits your computer, and it runs right there. Orson finds LM Studio too."],
@@ -35,7 +35,7 @@ export default function Home() {
 
     <section aria-labelledby="agents" className="wrap band">
       <h2 id="agents" className="reveal text-center text-[clamp(1.35rem,2vw,1.7rem)] font-medium tracking-[-0.025em]">Works with the ones you use</h2>
-      <ul className="reveal mt-14 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-4 lg:grid-cols-8">{AGENTS.map(([id, name]) => <li key={id} className="flex flex-col items-center gap-4 text-center text-[15px] text-dim"><Logo of={id} size={38} className="text-ink" />{name}</li>)}</ul>
+      <ul className="reveal mt-14 grid grid-cols-3 gap-x-2 gap-y-12 whitespace-nowrap lg:grid-cols-9">{AGENTS.map(([id, name]) => <li key={id} className="flex flex-col items-center gap-4 text-center text-[15px] text-dim"><Logo of={id} size={38} className="text-ink" />{name}</li>)}</ul>
       <dl className="reveal mt-[clamp(72px,8vw,120px)] grid gap-x-14 gap-y-9 md:grid-cols-3">{FACTS.map(([name, what]) => <div key={name}><dt className="text-[18px] font-medium tracking-[-0.015em]">{name}</dt><dd className="mt-2 text-dim">{what}</dd></div>)}</dl>
     </section>
 

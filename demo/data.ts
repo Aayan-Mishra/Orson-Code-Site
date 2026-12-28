@@ -1,4 +1,5 @@
 // A made-up shop and the work done on it. Nobody's real project or results.
+import models from "./models.json" with { type: "json" };
 import type { AgentInfo, Event, FileStat, Machine, Member, Picked, Project, Segment, Standing, Thread, Turn } from "../../ui/src/types.ts";
 
 const MIN = 60_000;
@@ -9,11 +10,12 @@ export const check = { cmd: "npm test", runIn: "vm" as const, tries: 3 };
 export const turn = (prompt: string, m: Member, name: string, start: number, end: number | null, x: Partial<Turn> = {}): Turn => ({ n: 1, prompt, agent: m.agent, agentName: name, model: m.model, access: "write", startedAt: start, endedAt: end, outcome: end ? "done" : null, error: null, attempts: 1, passed: end ? true : null, before: "a", after: end ? "b" : null, files: [], segments: [], undone: false, tokens: 21_300, cost: 0, from: null, parts: [], auto: null, ...x });
 export const thread = (id: string, projectId: string, title: string, m: Member, name: string, at: number, x: Partial<Thread> = {}): Thread => ({ id, projectId, title, agent: m.agent, agentName: name, model: m.model, access: "write", place: "worktree", check, base: "a", baseBranch: "main", ready: true, status: "idle", turns: [turn(title, m, name, at - 3 * MIN, at)], queue: [], files: [], flags: [], commit: null, applied: null, branch: null, branched: null, pushed: false, prUrl: null, team: [], auto: false, partOf: null, joins: [], createdAt: at - 3 * MIN, updatedAt: at, seenAt: at + 1, archived: false, ...x });
 
-export const M = { claude: { agent: "claude", model: "opus" }, codex: { agent: "codex", model: "gpt-5.5" }, antigravity: { agent: "antigravity", model: "gemini-3.5-pro" }, opencode: { agent: "opencode", model: "big-pickle" }, grok: { agent: "grok", model: "default" }, local: { agent: "local", model: "bonsai-2:9b" } } satisfies Record<string, Member>;
-export const NAMES: Record<string, string> = { claude: "Claude Code", codex: "Codex", antigravity: "Antigravity", opencode: "OpenCode", grok: "Grok Build", local: "Local", muse: "Muse Code", devin: "Devin" };
-const agent = (id: string, version: string | null, models: string[]): AgentInfo => ({ id, name: NAMES[id]!, ready: true, reason: null, version, models, fix: null });
+export const M = { claude: { agent: "claude", model: "claude-opus-5-6" }, codex: { agent: "codex", model: "gpt-6.2-sol" }, antigravity: { agent: "antigravity", model: "gemini-helium-high" }, opencode: { agent: "opencode", model: "opencode/big-pickle" }, grok: { agent: "grok", model: "grok-4.7" }, local: { agent: "local", model: "ollama/bonsai-2:9b" } } satisfies Record<string, Member>;
+export const NAMES: Record<string, string> = { claude: "Claude Code", codex: "Codex", antigravity: "Antigravity", opencode: "OpenCode", grok: "Grok Build", local: "Local", muse: "Muse Code", devin: "Devin", hermes: "Hermes Agent" };
+/** What the engine really says about these agents' models. */
+const agent = (id: keyof typeof models, version: string | null): AgentInfo => ({ id, name: NAMES[id]!, ready: true, reason: null, version, models: models[id].models, about: models[id].about as unknown as AgentInfo["about"], fix: null });
 export const machine: Machine = {
-  agents: [agent("claude", "2.1.358", ["opus", "sonnet", "haiku"]), agent("codex", "0.180.0", ["gpt-5.5", "gpt-5.5-mini"]), agent("antigravity", "1.6.4", ["gemini-3.5-pro"]), agent("grok", "1.0.116", ["default"]), agent("muse", "1.5.5", ["default"]), agent("opencode", "2.6.0", ["big-pickle"]), agent("devin", "3000.18.13", ["default"]), agent("local", null, ["bonsai-2:9b"])],
+  agents: [agent("claude", "2.1.358"), agent("codex", "0.180.0"), agent("antigravity", "1.6.4"), agent("grok", "1.0.116"), agent("muse", "1.5.5"), agent("opencode", "2.6.7"), agent("devin", "3000.18.13"), agent("hermes", "1.1.2"), agent("local", null)],
   vm: { ready: true, isVm: true, name: "Apple container", reason: null, fix: null }, sandbox: { ready: true, reason: null, limits: null },
   local: { ollama: "running", memory: 32e9, models: [{ id: "bonsai-2:9b", server: "ollama", bytes: 3.2e9, fits: true }], catalog: [] },
 };

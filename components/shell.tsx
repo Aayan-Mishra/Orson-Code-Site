@@ -13,7 +13,7 @@ export function Shell() {
   return <Terminal className="h-auto max-h-none w-full max-w-none rounded-2xl border-white/12 bg-[#0d0d0f]/95 font-mono [&_pre]:p-5 [&_pre]:whitespace-pre-wrap md:[&_pre]:p-7 shadow-[0_40px_120px_-30px_#000]">
     <TypingAnimation {...type}>{"~/code/harbor-shop $ orson \"Retries charge people twice. Fix it.\""}</TypingAnimation>
     <Say>&nbsp;</Say>
-    <Say><b className="font-semibold">Claude Code</b> <Dim>opus · Auto: passed 9 of 12 first try on bug fixes here</Dim></Say>
+    <Say><b className="font-semibold">Claude Code</b> <Dim>Opus 5.6 · Auto: passed 9 of 12 first try on bug fixes here</Dim></Say>
     <Say><Dim>Read</Dim> src/payments/retry.ts</Say>
     <Say><Dim>Edit</Dim> src/payments/create.ts</Say>
     <Say><span className="text-no">✗</span> npm test in a VM <Dim>1 failed</Dim></Say>

@@ -1,0 +1,1289 @@
+{
+ "claude": {
+  "models": [
+   "default",
+   "claude-opus-5-6",
+   "claude-sonnet-5-6",
+   "claude-fable-5-2",
+   "claude-haiku-5-5",
+   "claude-opus-5-5",
+   "claude-sonnet-5-5",
+   "claude-fable-5-1",
+   "claude-haiku-4-5-20251001",
+   "claude-sonnet-5",
+   "claude-opus-5",
+   "claude-fable-5",
+   "claude-opus-4-8",
+   "claude-opus-4-7",
+   "claude-opus-4-6"
+  ],
+  "about": {
+   "default": {
+    "cost": [
+     4.0,
+     20.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Default",
+    "note": "Whatever Claude Code suggests. Now Opus 5.6",
+    "older": false,
+    "price": 2,
+    "smart": 5
+   },
+   "claude-opus-5-6": {
+    "cost": [
+     4.0,
+     20.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 5.6",
+    "note": "Long coding jobs and everyday work",
+    "older": false,
+    "price": 2,
+    "smart": 5
+   },
+   "claude-sonnet-5-6": {
+    "cost": [
+     2.0,
+     10.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Sonnet 5.6",
+    "note": "Quick and capable, for less than Opus",
+    "older": false,
+    "price": 3,
+    "smart": 4
+   },
+   "claude-fable-5-2": {
+    "cost": [
+     8.0,
+     40.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Fable 5.2",
+    "note": "The hardest problems and very long jobs",
+    "older": false,
+    "price": 1,
+    "smart": 5
+   },
+   "claude-haiku-5-5": {
+    "cost": [
+     0.1,
+     0.5
+    ],
+    "effort": null,
+    "fast": 5,
+    "is": null,
+    "name": "Haiku 5.5",
+    "note": "Small, quick jobs for very little",
+    "older": false,
+    "price": 5,
+    "smart": 3
+   },
+   "claude-opus-5-5": {
+    "cost": [
+     4.0,
+     20.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 5.5",
+    "note": "The Opus before 5.6, at the same price",
+    "older": true,
+    "price": 2,
+    "smart": 4
+   },
+   "claude-sonnet-5-5": {
+    "cost": [
+     2.0,
+     10.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Sonnet 5.5",
+    "note": "The Sonnet before 5.6, at the same price",
+    "older": true,
+    "price": 3,
+    "smart": 4
+   },
+   "claude-fable-5-1": {
+    "cost": [
+     10.0,
+     50.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Fable 5.1",
+    "note": "The Fable before 5.2. Costs more",
+    "older": true,
+    "price": 1,
+    "smart": 4
+   },
+   "claude-haiku-4-5-20251001": {
+    "cost": [
+     1.0,
+     5.0
+    ],
+    "effort": null,
+    "fast": 5,
+    "is": null,
+    "name": "Haiku 4.5",
+    "note": "An old Haiku. Costs more than 5.5",
+    "older": true,
+    "price": 4,
+    "smart": 1
+   },
+   "claude-sonnet-5": {
+    "cost": [
+     2.0,
+     10.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Sonnet 5",
+    "note": "An earlier Sonnet, at the same price",
+    "older": true,
+    "price": 3,
+    "smart": 2
+   },
+   "claude-opus-5": {
+    "cost": [
+     5.0,
+     25.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 5",
+    "note": "An earlier Opus. Costs more than 5.6",
+    "older": true,
+    "price": 2,
+    "smart": 4
+   },
+   "claude-fable-5": {
+    "cost": [
+     10.0,
+     50.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Fable 5",
+    "note": "An earlier Fable. Costs more than 5.2",
+    "older": true,
+    "price": 1,
+    "smart": 3
+   },
+   "claude-opus-4-8": {
+    "cost": [
+     5.0,
+     25.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 4.8",
+    "note": "The last Opus 4. Costs more than 5.6",
+    "older": true,
+    "price": 2,
+    "smart": 3
+   },
+   "claude-opus-4-7": {
+    "cost": [
+     5.0,
+     25.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 4.7",
+    "note": "An old Opus. Costs more than 5.6",
+    "older": true,
+    "price": 2,
+    "smart": 2
+   },
+   "claude-opus-4-6": {
+    "cost": [
+     5.0,
+     25.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 4.6",
+    "note": "The oldest Opus here. Costs more than 5.6",
+    "older": true,
+    "price": 2,
+    "smart": 2
+   }
+  }
+ },
+ "codex": {
+  "models": [
+   "gpt-6.3-astra",
+   "gpt-6.2-sol",
+   "gpt-6.1-terra",
+   "gpt-6-luna",
+   "gpt-5.5"
+  ],
+  "about": {
+   "gpt-6.3-astra": {
+    "cost": [
+     8.0,
+     40.0
+    ],
+    "effort": null,
+    "fast": 2,
+    "is": null,
+    "name": "GPT-6.3 Astra",
+    "note": "Demanding work from start to finish",
+    "older": false,
+    "price": 1,
+    "smart": 5
+   },
+   "gpt-6.2-sol": {
+    "cost": [
+     2.0,
+     10.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "GPT-6.2 Sol",
+    "note": "Everyday coding, writing and planning",
+    "older": false,
+    "price": 3,
+    "smart": 4
+   },
+   "gpt-6.1-terra": {
+    "cost": [
+     1.0,
+     5.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "GPT-6.1 Terra",
+    "note": "Clear writing, pictures and computer use",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gpt-6-luna": {
+    "cost": [
+     0.1,
+     0.5
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "GPT-6 Luna",
+    "note": "Small, focused jobs in large numbers",
+    "older": false,
+    "price": 5,
+    "smart": 2
+   },
+   "gpt-5.5": {
+    "cost": [
+     5.0,
+     30.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "GPT-5.5",
+    "note": "An older all-rounder",
+    "older": false,
+    "price": 2,
+    "smart": 3
+   }
+  }
+ },
+ "grok": {
+  "models": [
+   "grok-4.7",
+   "grok-4.6"
+  ],
+  "about": {
+   "grok-4.7": {
+    "cost": [
+     2.0,
+     6.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Grok 4.7",
+    "note": "Long, difficult coding jobs",
+    "older": false,
+    "price": 4,
+    "smart": 2
+   },
+   "grok-4.6": {
+    "cost": [
+     2.0,
+     6.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Grok 4.6",
+    "note": "The Grok before 4.7, at the same price",
+    "older": false,
+    "price": 4,
+    "smart": 2
+   }
+  }
+ },
+ "muse": {
+  "models": [
+   "muse-wonder-1.0",
+   "muse-spark-1.3",
+   "muse-ember-1.1"
+  ],
+  "about": {
+   "muse-wonder-1.0": {
+    "cost": [
+     4.0,
+     20.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Muse Wonder",
+    "note": "Complex software and long jobs",
+    "older": false,
+    "price": 2,
+    "smart": 3
+   },
+   "muse-spark-1.3": {
+    "cost": [
+     1.25,
+     4.25
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Muse Spark 1.3",
+    "note": "Coding, a step below Wonder",
+    "older": false,
+    "price": 4,
+    "smart": 3
+   },
+   "muse-ember-1.1": {
+    "cost": [
+     0.07,
+     0.35
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Muse Ember 1.1",
+    "note": "Small jobs in large numbers",
+    "older": false,
+    "price": 5,
+    "smart": 3
+   }
+  }
+ },
+ "antigravity": {
+  "models": [
+   "default",
+   "gemini-helium-low",
+   "gemini-helium-medium",
+   "gemini-helium-high",
+   "gemini-helium-xhigh",
+   "gemini-4-hydrogen-low",
+   "gemini-4-hydrogen-medium",
+   "gemini-4-hydrogen-high",
+   "gemini-4-hydrogen-xhigh"
+  ],
+  "about": {
+   "default": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Default",
+    "note": "Whatever Antigravity is set to use",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "gemini-helium-low": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "low",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Helium (Low)",
+    "note": "Everyday tasks and many agents at once",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-helium-medium": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "medium",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Helium (Medium)",
+    "note": "Everyday tasks and many agents at once",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-helium-high": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "high",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Helium (High)",
+    "note": "Everyday tasks and many agents at once",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-helium-xhigh": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "xhigh",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Helium (XHigh)",
+    "note": "Everyday tasks and many agents at once",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-4-hydrogen-low": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "low",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Hydrogen (Low)",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-4-hydrogen-medium": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "medium",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Hydrogen (Medium)",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-4-hydrogen-high": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "high",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Hydrogen (High)",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "gemini-4-hydrogen-xhigh": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": "xhigh",
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Hydrogen (XHigh)",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   }
+  }
+ },
+ "devin": {
+  "models": [
+   "default"
+  ],
+  "about": {
+   "default": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Default",
+    "note": "Whatever Devin is set to use",
+    "older": false,
+    "price": null,
+    "smart": null
+   }
+  }
+ },
+ "local": {
+  "models": [
+   "ollama/bonsai-2:9b"
+  ],
+  "about": {
+   "ollama/bonsai-2:9b": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "bonsai-2:9b",
+    "note": "A 9B model compressed to fit 8 GB machines",
+    "older": false,
+    "price": 5,
+    "smart": null
+   }
+  }
+ },
+ "opencode": {
+  "models": [
+   "opencode/big-pickle",
+   "opencode/deepseek-v4.1-flash-free",
+   "nvidia/z-ai/glm-5.3-flash",
+   "nvidia/moonshotai/kimi-k3.1-pro"
+  ],
+  "about": {
+   "opencode/big-pickle": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Big Pickle",
+    "note": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+    "older": false,
+    "price": 5,
+    "smart": null
+   },
+   "opencode/deepseek-v4.1-flash-free": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "DeepSeek V4.1 Flash 1214 Free",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 5,
+    "smart": 2
+   },
+   "nvidia/z-ai/glm-5.3-flash": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "GLM-5.3-Flash",
+    "note": "Everyday coding, lighter than GLM-5.3",
+    "older": false,
+    "price": 5,
+    "smart": 2
+   },
+   "nvidia/moonshotai/kimi-k3.1-pro": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Kimi K3.1 Pro",
+    "note": "Coding with a lot to read at once",
+    "older": false,
+    "price": 5,
+    "smart": 3
+   }
+  }
+ },
+ "hermes": {
+  "models": [
+   "default",
+   "openrouter:anthropic/claude-fable-5.2",
+   "openrouter:anthropic/claude-opus-5.6",
+   "openrouter:anthropic/claude-sonnet-5.6",
+   "openrouter:anthropic/claude-haiku-5.5",
+   "openrouter:openai/gpt-6.3-astra",
+   "openrouter:openai/gpt-6.2-astra",
+   "openrouter:openai/gpt-6.2-astra-pro",
+   "openrouter:openai/gpt-6.2-sol",
+   "openrouter:openai/gpt-6.2-sol-pro",
+   "openrouter:openai/gpt-6.1-terra",
+   "openrouter:openai/gpt-6-luna",
+   "openrouter:openai/gpt-6-luna-pro",
+   "openrouter:openai/gpt-5.5",
+   "openrouter:openai/gpt-5.5-pro",
+   "openrouter:openai/gpt-5.4-mini",
+   "openrouter:google/gemini-4-neon",
+   "openrouter:google/gemini-helium",
+   "openrouter:google/gemini-4-hydrogen",
+   "openrouter:google/gemini-4-carbon",
+   "openrouter:google/gemini-4-argon",
+   "openrouter:google/gemini-3.8-flash",
+   "openrouter:x-ai/grok-4.7",
+   "openrouter:deepseek/deepseek-v4-pro",
+   "openrouter:deepseek/deepseek-v4-pro-0813",
+   "openrouter:deepseek/deepseek-v4.1-flash",
+   "openrouter:deepseek/deepseek-v4.1-flash-1214",
+   "openrouter:deepseek/deepseek-v4.1-flash-1017",
+   "openrouter:qwen/qwen3.8-max-0902",
+   "openrouter:qwen/qwen3.8-flash",
+   "openrouter:moonshotai/kimi-k3",
+   "openrouter:minimax/minimax-m3",
+   "openrouter:z-ai/glm-5.3",
+   "openrouter:z-ai/glm-5.3-flash",
+   "openrouter:z-ai/glm-5.3-flashx",
+   "openrouter:xiaomi/mimo-v2.6-pro",
+   "openrouter:xiaomi/mimo-v2.6-flash",
+   "openrouter:xiaomi/mimo-v2.6-pro-ultraspeed",
+   "openrouter:stepfun/step-3.7-flash",
+   "openrouter:nvidia/nemotron-3-super-120b-a12b",
+   "openrouter:meta/muse-spark-1.3",
+   "openrouter:sakana/fugu-ultra",
+   "openrouter:upstage/solar-pro4",
+   "openrouter:amazon/ergo-1.0",
+   "openrouter:openrouter/pareto-code",
+   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+   "openrouter:nvidia/nemotron-3.5-lightning:free"
+  ],
+  "about": {
+   "default": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Default",
+    "note": "Whatever Hermes Agent is set to use",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:anthropic/claude-fable-5.2": {
+    "cost": [
+     8.0,
+     40.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Fable 5.2",
+    "note": "The hardest problems and very long jobs",
+    "older": false,
+    "price": 1,
+    "smart": 5
+   },
+   "openrouter:anthropic/claude-opus-5.6": {
+    "cost": [
+     4.0,
+     20.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "Opus 5.6",
+    "note": "Long coding jobs and everyday work",
+    "older": false,
+    "price": 2,
+    "smart": 5
+   },
+   "openrouter:anthropic/claude-sonnet-5.6": {
+    "cost": [
+     2.0,
+     10.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Sonnet 5.6",
+    "note": "Quick and capable, for less than Opus",
+    "older": false,
+    "price": 3,
+    "smart": 4
+   },
+   "openrouter:anthropic/claude-haiku-5.5": {
+    "cost": [
+     0.1,
+     0.5
+    ],
+    "effort": null,
+    "fast": 5,
+    "is": null,
+    "name": "Haiku 5.5",
+    "note": "Small, quick jobs for very little",
+    "older": false,
+    "price": 5,
+    "smart": 3
+   },
+   "openrouter:openai/gpt-6.3-astra": {
+    "cost": [
+     8.0,
+     40.0
+    ],
+    "effort": null,
+    "fast": 2,
+    "is": null,
+    "name": "GPT-6.3 Astra",
+    "note": "Demanding work from start to finish",
+    "older": false,
+    "price": 1,
+    "smart": 5
+   },
+   "openrouter:openai/gpt-6.2-astra": {
+    "cost": [
+     8.0,
+     40.0
+    ],
+    "effort": null,
+    "fast": 2,
+    "is": null,
+    "name": "GPT-6.2 Astra",
+    "note": "The Astra before 6.3, at the same price",
+    "older": false,
+    "price": 1,
+    "smart": 5
+   },
+   "openrouter:openai/gpt-6.2-astra-pro": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "gpt-6.2-astra-pro",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:openai/gpt-6.2-sol": {
+    "cost": [
+     2.0,
+     10.0
+    ],
+    "effort": null,
+    "fast": 3,
+    "is": null,
+    "name": "GPT-6.2 Sol",
+    "note": "Everyday coding, writing and planning",
+    "older": false,
+    "price": 3,
+    "smart": 4
+   },
+   "openrouter:openai/gpt-6.2-sol-pro": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "gpt-6.2-sol-pro",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:openai/gpt-6.1-terra": {
+    "cost": [
+     1.0,
+     5.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "GPT-6.1 Terra",
+    "note": "Clear writing, pictures and computer use",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "openrouter:openai/gpt-6-luna": {
+    "cost": [
+     0.1,
+     0.5
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "GPT-6 Luna",
+    "note": "Small, focused jobs in large numbers",
+    "older": false,
+    "price": 5,
+    "smart": 2
+   },
+   "openrouter:openai/gpt-6-luna-pro": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "gpt-6-luna-pro",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:openai/gpt-5.5": {
+    "cost": [
+     5.0,
+     30.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "GPT-5.5",
+    "note": "An older all-rounder",
+    "older": false,
+    "price": 2,
+    "smart": 3
+   },
+   "openrouter:openai/gpt-5.5-pro": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "gpt-5.5-pro",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:openai/gpt-5.4-mini": {
+    "cost": [
+     0.75,
+     4.5
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "GPT-5.4 Mini",
+    "note": "Simple coding tasks",
+    "older": false,
+    "price": 4,
+    "smart": 1
+   },
+   "openrouter:google/gemini-4-neon": {
+    "cost": [
+     3.0,
+     15.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Gemini 4 Neon",
+    "note": "Hard coding and research, done quickly",
+    "older": false,
+    "price": 3,
+    "smart": 5
+   },
+   "openrouter:google/gemini-helium": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Gemini Helium",
+    "note": "Everyday tasks and many agents at once",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "openrouter:google/gemini-4-hydrogen": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Gemini 4 Hydrogen",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 4,
+    "smart": 4
+   },
+   "openrouter:google/gemini-4-carbon": {
+    "cost": [
+     4.0,
+     20.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Gemini 4 Carbon",
+    "note": "Deep reasoning about complex software",
+    "older": false,
+    "price": 2,
+    "smart": 4
+   },
+   "openrouter:google/gemini-4-argon": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "gemini-4-argon",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:google/gemini-3.8-flash": {
+    "cost": [
+     1.5,
+     7.5
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Gemini 3.8 Flash",
+    "note": "An earlier everyday model",
+    "older": false,
+    "price": 4,
+    "smart": 3
+   },
+   "openrouter:x-ai/grok-4.7": {
+    "cost": [
+     2.0,
+     6.0
+    ],
+    "effort": null,
+    "fast": 4,
+    "is": null,
+    "name": "Grok 4.7",
+    "note": "Long, difficult coding jobs",
+    "older": false,
+    "price": 4,
+    "smart": 2
+   },
+   "openrouter:deepseek/deepseek-v4-pro": {
+    "cost": [
+     0.66,
+     1.98
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "DeepSeek V4 Pro",
+    "note": "DeepSeek’s larger model",
+    "older": false,
+    "price": 5,
+    "smart": 1
+   },
+   "openrouter:deepseek/deepseek-v4-pro-0813": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "deepseek-v4-pro-0813",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:deepseek/deepseek-v4.1-flash": {
+    "cost": [
+     0.15,
+     0.6
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "DeepSeek V4.1 Flash",
+    "note": "Everyday coding",
+    "older": false,
+    "price": 5,
+    "smart": 2
+   },
+   "openrouter:deepseek/deepseek-v4.1-flash-1214": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "deepseek-v4.1-flash-1214",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:deepseek/deepseek-v4.1-flash-1017": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "deepseek-v4.1-flash-1017",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:qwen/qwen3.8-max-0902": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "qwen3.8-max-0902",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:qwen/qwen3.8-flash": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "qwen3.8-flash",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:moonshotai/kimi-k3": {
+    "cost": [
+     3.0,
+     15.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Kimi K3",
+    "note": "The Kimi before K3.1 Pro",
+    "older": false,
+    "price": 3,
+    "smart": 3
+   },
+   "openrouter:minimax/minimax-m3": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "minimax-m3",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:z-ai/glm-5.3": {
+    "cost": [
+     1.4,
+     4.4
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "GLM-5.3",
+    "note": "The GLM before 5.4",
+    "older": false,
+    "price": 4,
+    "smart": 2
+   },
+   "openrouter:z-ai/glm-5.3-flash": {
+    "cost": [
+     0.15,
+     0.5
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "GLM-5.3 Flash",
+    "note": "Everyday coding, lighter than GLM-5.3",
+    "older": false,
+    "price": 5,
+    "smart": 2
+   },
+   "openrouter:z-ai/glm-5.3-flashx": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "glm-5.3-flashx",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:xiaomi/mimo-v2.6-pro": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "mimo-v2.6-pro",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:xiaomi/mimo-v2.6-flash": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "mimo-v2.6-flash",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:xiaomi/mimo-v2.6-pro-ultraspeed": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "mimo-v2.6-pro-ultraspeed",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:stepfun/step-3.7-flash": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "step-3.7-flash",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:nvidia/nemotron-3-super-120b-a12b": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "nemotron-3-super-120b-a12b",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:meta/muse-spark-1.3": {
+    "cost": [
+     1.25,
+     4.25
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "Muse Spark 1.3",
+    "note": "Coding, a step below Wonder",
+    "older": false,
+    "price": 4,
+    "smart": 3
+   },
+   "openrouter:sakana/fugu-ultra": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "fugu-ultra",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:upstage/solar-pro4": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "solar-pro4",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:amazon/ergo-1.0": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "ergo-1.0",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:openrouter/pareto-code": {
+    "cost": null,
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "pareto-code",
+    "note": "",
+    "older": false,
+    "price": null,
+    "smart": null
+   },
+   "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "nemotron-3-ultra-550b-a55b:free",
+    "note": "",
+    "older": false,
+    "price": 5,
+    "smart": null
+   },
+   "openrouter:nvidia/nemotron-3.5-lightning:free": {
+    "cost": [
+     0.0,
+     0.0
+    ],
+    "effort": null,
+    "fast": null,
+    "is": null,
+    "name": "nemotron-3.5-lightning:free",
+    "note": "",
+    "older": false,
+    "price": 5,
+    "smart": null
+   }
+  }
+ }
+}

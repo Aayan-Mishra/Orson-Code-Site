@@ -28,5 +28,5 @@ kept.set("orson.theme", JSON.stringify(want.get("theme") ?? "dark"));
 if (only) document.documentElement.dataset.only = only;
 if (only) { kept.set("orson.side", "false"); kept.set("orson.panel", "false"); }
 if (scene === "retry" || scene === "auto") kept.set("orson.team", JSON.stringify([{ agent: "auto", model: "default" }]));
-else kept.set("orson.team", JSON.stringify([{ agent: "claude", model: "opus" }, { agent: "codex", model: "gpt-5.5" }, { agent: "antigravity", model: "gemini-3.5-pro" }, { agent: "opencode", model: "big-pickle" }]));
+else kept.set("orson.team", JSON.stringify([{ agent: "claude", model: "claude-opus-5-6" }, { agent: "codex", model: "gpt-6.2-sol" }, { agent: "antigravity", model: "gemini-helium-high" }, { agent: "opencode", model: "opencode/big-pickle" }]));
 kept.set("orson.welcomed", "true");

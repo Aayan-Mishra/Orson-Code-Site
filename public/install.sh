@@ -570,7 +570,7 @@ take_agents() {
 check_agents() {
   title "Agents"
   row_start
-  row_add claude "Claude Code"; row_add codex "Codex"; row_add antigravity "Antigravity"; row_add grok "Grok Build"; row_add muse "Muse Code"; row_add devin "Devin"; row_add opencode "OpenCode"; row_add local "Local models"; row_add vm "Throwaway VMs"
+  row_add claude "Claude Code"; row_add codex "Codex"; row_add antigravity "Antigravity"; row_add grok "Grok Build"; row_add muse "Muse Code"; row_add devin "Devin"; row_add opencode "OpenCode"; row_add hermes "Hermes Agent"; row_add local "Local models"; row_add vm "Throwaway VMs"
   A=$N; local i=0; while [ $i -lt $N ]; do A_ID[$i]=""; A_NAME[$i]=""; A_STATE[$i]=""; A_VER[$i]=""; A_NEW[$i]=""; A_CMD[$i]=""; A_UPDATE[$i]=""; i=$((i + 1)); done
   : >"$TMP/agents"
   # Orson looks for them itself, so this list is what the app will see.

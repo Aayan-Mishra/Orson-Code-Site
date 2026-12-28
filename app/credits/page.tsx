@@ -20,6 +20,8 @@ export default function Credits() {
     <ul className="mt-4 space-y-2">{PARTS.map(([name, id]) => <li key={id}><a className={link} href={`https://21st.dev/@dillionverma/components/${id}`} rel="noopener">{name}</a></li>)}</ul>
     <h2 className="mt-14 text-[22px] font-semibold tracking-[-0.02em]">Agent logos</h2>
     <p className="mt-3 text-dim">Drawn by <a className={link} href="https://github.com/lobehub/lobe-icons" rel="noopener">Lobe Icons</a>. MIT License, Copyright (c) 2023 LobeHub. The logos themselves belong to the companies behind the agents.</p>
+    <h2 className="mt-14 text-[22px] font-semibold tracking-[-0.02em]">Model scores</h2>
+    <p className="mt-3 text-dim">Intelligence is based on the <a className={link} href="https://epoch.ai/benchmarks/eci" rel="noopener">Epoch Capabilities Index</a> by Epoch AI, used under <a className={link} href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Orson turns the index into a score out of 5.</p>
     <h2 className="mt-14 text-[22px] font-semibold tracking-[-0.02em]">Icons and type</h2>
     <p className="mt-3 text-dim">Icons from <a className={link} href="https://lucide.dev" rel="noopener">Lucide</a>, ISC License. <a className={link} href="https://rsms.me/inter/" rel="noopener">Inter</a>, SIL Open Font License, on computers that aren’t Apple’s.</p>
     <h2 className="mt-14 text-[22px] font-semibold tracking-[-0.02em]">The MIT License</h2>
