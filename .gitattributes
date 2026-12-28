@@ -4,3 +4,5 @@
 *.webp binary
 *.gz binary
 public/demo/** linguist-generated
+# Exactly as it was released and tested.
+public/install.ps1 -text
