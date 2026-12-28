@@ -309,12 +309,12 @@ choose() {
 
 # ---- This computer
 
-OS=""; PLATFORM=""; THIS="this computer"
+SYSTEM=""; PLATFORM=""; THIS="this computer"
 which_computer() {
   case "$(uname -s)" in
-    Darwin) OS=mac; THIS="this Mac" ;;
-    Linux) OS=linux ;;
-    MINGW*|MSYS*|CYGWIN*) OS=windows ;;
+    Darwin) SYSTEM=mac; THIS="this Mac" ;;
+    Linux) SYSTEM=linux ;;
+    MINGW*|MSYS*|CYGWIN*) SYSTEM=windows ;;
     *) echo "There's a version of $NAME for macOS, Linux and Windows, but not for $(uname -s)." >&2; exit 1 ;;
   esac
 }
@@ -323,7 +323,7 @@ over_to_windows() {
   local beside ps='$f = Join-Path ([IO.Path]::GetTempPath()) "orson-install.ps1"; [Net.ServicePointManager]::SecurityProtocol = "Tls12"; Invoke-WebRequest -UseBasicParsing "'$SITE'/install.ps1" -OutFile $f; & $f @args; exit $LASTEXITCODE'
   # From a copy of the project, it's there already.
   beside="$(dirname "${BASH_SOURCE[0]:-/}")/install.ps1"
-  [ ! -f "$beside" ] || ps="& '$(cygpath -w "$beside" | sed "s/'/''/g")' @args; exit \$LASTEXITCODE"
+  [ ! -f "$beside" ] || ps="& '$(cygpath -wa "$beside" | sed "s/'/''/g")' @args; exit \$LASTEXITCODE"
   local a all=""
   # It has one dash where this has two.
   for a in "$@"; do case "$a" in --*) all="$all -${a#--}" ;; -*) all="$all $a" ;; *) all="$all '$(printf '%s' "$a" | sed "s/'/''/g")'" ;; esac; done
@@ -451,7 +451,7 @@ take_packages() {
     if [ "$k" = newer ]; then case " $OUTDATED" in *" $s="*) ;; *) OUTDATED="$OUTDATED$s=$v " ;; esac; continue; fi
     case "$s" in ok) mark=$OK ;; old) mark=$NEW ;; out) mark=$OUT ;; *) mark=$NONE ;; esac
     [ "$k$s" != toolsmissing ] || { MISSING_TOOLS=1; mark=$BAD; }
-    if [ $OS = linux ]; then
+    if [ $SYSTEM = linux ]; then
       case "$k$s" in webkitmissing|bwrapmissing|gitmissing) mark=$BAD; case " $NEEDS " in *" $k "*) ;; *) NEEDS="$NEEDS$k " ;; esac ;; bwrapblocked) mark=$BAD; BLOCKED=1 ;; esac
     fi
     [ "$k" != gh ] || GH=$s
@@ -464,7 +464,7 @@ check_packages() {
   title "Tools and packages"
   row_start
   : >"$TMP/packages"
-  if [ $OS = linux ]; then
+  if [ $SYSTEM = linux ]; then
     find_packages
     row_add webkit "WebKitGTK"; row_add bwrap "bubblewrap"; row_add git "Git"; row_add gh "GitHub CLI"; row_add node "Node"
     look_at_linux >"$TMP/packages" 2>/dev/null & JOB=$!
@@ -483,9 +483,9 @@ get() { # address, file
 }
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 # Where things are in the app. On a Mac it's a bundle, on Linux a folder.
-command_in() { if [ $OS = mac ]; then printf '%s' "$1/Contents/MacOS/orson"; else printf '%s' "$1/orson"; fi; }
-version_at() { if [ $OS = linux ]; then head -1 "$1/VERSION" 2>/dev/null; return; fi; /usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
-id_at() { if [ $OS = linux ]; then [ ! -f "$1/VERSION" ] || [ ! -f "$1/orson-code" ] || printf '%s' "$ID"; return; fi; /usr/bin/plutil -extract CFBundleIdentifier raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
+command_in() { if [ $SYSTEM = mac ]; then printf '%s' "$1/Contents/MacOS/orson"; else printf '%s' "$1/orson"; fi; }
+version_at() { if [ $SYSTEM = linux ]; then head -1 "$1/VERSION" 2>/dev/null; return; fi; /usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
+id_at() { if [ $SYSTEM = linux ]; then [ ! -f "$1/VERSION" ] || [ ! -f "$1/orson-code" ] || printf '%s' "$ID"; return; fi; /usr/bin/plutil -extract CFBundleIdentifier raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
 older() { # is $1 older than $2
   local a b i=0 x=$1 y=$2
   while [ $i -lt 3 ]; do
@@ -499,7 +499,7 @@ older() { # is $1 older than $2
 }
 find_app() {
   local d
-  if [ $OS = linux ]; then APP="${DIR:-${XDG_DATA_HOME:-$HOME/.local/share}}/orson-code"
+  if [ $SYSTEM = linux ]; then APP="${DIR:-${XDG_DATA_HOME:-$HOME/.local/share}}/orson-code"
   elif [ -n "$DIR" ]; then APP="$DIR/$NAME.app"
   else
     APP="/Applications/$NAME.app"
@@ -537,8 +537,8 @@ fetch() {
   progress $pid "$TMP/app.tar.gz" "$size" || fail "The download didn${APOS}t finish." "Run this again to start over."
   [ "$(sha "$TMP/app.tar.gz")" = "$sum" ] || fail "The download isn${APOS}t what it should be, so nothing was installed." "Please try again. If it keeps happening, something is changing it on the way."
   mkdir "$TMP/new" && tar -xzf "$TMP/app.tar.gz" -C "$TMP/new" 2>>"$LOG" || fail "The download couldn${APOS}t be unpacked."
-  if [ $OS = linux ]; then SOURCE="$TMP/new/orson-code"; else SOURCE="$TMP/new/$NAME.app"; fi; FRESH=1
-  [ "$(id_at "$SOURCE")" = "$ID" ] && { [ $OS = linux ] || codesign --verify --deep --strict "$SOURCE" 2>>"$LOG"; } || fail "The app in the download is damaged, so nothing was installed."
+  if [ $SYSTEM = linux ]; then SOURCE="$TMP/new/orson-code"; else SOURCE="$TMP/new/$NAME.app"; fi; FRESH=1
+  [ "$(id_at "$SOURCE")" = "$ID" ] && { [ $SYSTEM = linux ] || codesign --verify --deep --strict "$SOURCE" 2>>"$LOG"; } || fail "The app in the download is damaged, so nothing was installed."
   if [ -n "$HERE" ] && [ "$HERE" != "$VERSION" ]; then line "$NEW" "$NAME" "$HERE $TO $VERSION" "downloaded and checked" ""; else line "$OK" "$NAME" "$VERSION" "downloaded and checked" ""; fi
 }
 
@@ -639,18 +639,18 @@ put_app() {
   fi
   # First next to where it goes, so the swap itself takes no time.
   here="$dir/.orson-code-new.$$"
-  if [ $OS = mac ]; then ditto "$SOURCE" "$here" 2>>"$LOG"; else cp -R "$SOURCE" "$here" 2>>"$LOG"; fi & turn $! "Installing" || { rm -rf "$here"; fail "The app couldn${APOS}t be copied to $dir." "See $LOG"; }
+  if [ $SYSTEM = mac ]; then ditto "$SOURCE" "$here" 2>>"$LOG"; else cp -R "$SOURCE" "$here" 2>>"$LOG"; fi & turn $! "Installing" || { rm -rf "$here"; fail "The app couldn${APOS}t be copied to $dir." "See $LOG"; }
   if [ -n "$HERE" ]; then
     OLD="$dir/.orson-code-old.$$"
     if ! mv "$APP" "$OLD" 2>>"$LOG"; then
       OLD=""; rm -rf "$here"
-      [ $OS = mac ] || fail "The version that${APOS}s there couldn${APOS}t be replaced." "See $LOG"
+      [ $SYSTEM = mac ] || fail "The version that${APOS}s there couldn${APOS}t be replaced." "See $LOG"
       fail "macOS didn${APOS}t let your terminal replace the app." "Allow it in System Settings, under Privacy & Security, App Management." "Then run this again."
     fi
   fi
   if ! mv "$here" "$APP" 2>>"$LOG"; then rm -rf "$here"; fail "The app couldn${APOS}t be put in $dir."; fi
   if [ -n "${OLD:-}" ]; then rm -rf "$OLD"; OLD=""; fi
-  [ $OS = mac ] || put_in_menu
+  [ $SYSTEM = mac ] || put_in_menu
   tilde "$APP"; line "$OK" "$NAME" "$VERSION" "in $CUT" ""
 }
 # So a Linux desktop lists it with the other programs.
@@ -702,7 +702,7 @@ add_path() {
   case "${SHELL##*/}" in
     zsh) file="${ZDOTDIR:-$HOME}/.zshrc" ;;
     # A login shell only reads the first of these there is, and Terminal opens login shells.
-    bash) if [ $OS = linux ]; then file="$HOME/.bashrc"; else for file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$HOME/.bash_profile"; do [ ! -e "$file" ] || break; done; fi ;;
+    bash) if [ $SYSTEM = linux ]; then file="$HOME/.bashrc"; else for file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$HOME/.bash_profile"; do [ ! -e "$file" ] || break; done; fi ;;
     fish) file="${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/orson.fish"; words="fish_add_path --append \$HOME/.local/bin" ;;
   esac
   COMMAND=later
@@ -720,7 +720,7 @@ add_path() {
 }
 running() {
   local at="$APP/orson-code"
-  [ $OS != mac ] || at="$APP/Contents/MacOS/orson-code"
+  [ $SYSTEM != mac ] || at="$APP/Contents/MacOS/orson-code"
   pgrep -f "^$(printf '%s' "$at" | sed 's/[][\\.*^$()+?{}|]/\\&/g')" >/dev/null 2>&1
 }
 tilde() { local d=${1%/*}; case "$d" in "$HOME"/*) CUT="~${d#"$HOME"}" ;; "$HOME") CUT="~" ;; /Applications) CUT="Applications" ;; *) CUT=$d ;; esac; }
@@ -827,9 +827,9 @@ finish() {
   say "${G}Run this again any time to update.$R"
   gap
   if [ -z "$DESKTOP" ] || running; then return; fi
-  if [ $OS = linux ] && ldd "$APP/orson-code" 2>/dev/null | grep -q 'not found'; then return; fi
+  if [ $SYSTEM = linux ] && ldd "$APP/orson-code" 2>/dev/null | grep -q 'not found'; then return; fi
   if yes_no "Open $NAME now?" Yes Later; then
-    if [ $OS = mac ]; then open "$APP"; else setsid "$APP/orson-code" >/dev/null 2>&1 </dev/null & fi
+    if [ $SYSTEM = mac ]; then open "$APP"; else setsid "$APP/orson-code" >/dev/null 2>&1 </dev/null & fi
     say "${G}Opening $NAME$DOTS$R"; gap
   fi
 }
@@ -837,7 +837,7 @@ finish() {
 main() {
   YES=""; CHECK=""; DIR=""; FORCE=""; FROM=${ORSON_FROM:-$FILES}; DESKTOP=""; FAILED=""; VERSION=""; HERE=""; FRESH=""; SOURCE=""; APP=""
   which_computer
-  [ $OS != windows ] || over_to_windows "$@"
+  [ $SYSTEM != windows ] || over_to_windows "$@"
   while [ $# -gt 0 ]; do
     case "$1" in
       --check) CHECK=1 ;; --yes|-y) YES=1 ;; --force) FORCE=1 ;; --help|-h) usage; exit 0 ;;
@@ -855,13 +855,13 @@ main() {
   trap clean_up EXIT; trap stopped INT TERM HUP
   [ "$(id -u)" != 0 ] || fail "Please run this without sudo." "It installs for you, not for the whole computer, and asks if it ever needs more."
   TMP=$(mktemp -d "${TMPDIR:-/tmp}/orson-install.XXXXXX") || fail "There${APOS}s no room for temporary files."
-  if [ -n "$CHECK" ]; then LOG="$TMP/log"; else if [ $OS = mac ]; then LOG="$HOME/Library/Logs/$NAME/install.log"; else LOG="${XDG_STATE_HOME:-$HOME/.local/state}/orson-code/install.log"; fi; mkdir -p "${LOG%/*}" 2>/dev/null && : >"$LOG" 2>/dev/null || LOG="$TMP/log"; fi
+  if [ -n "$CHECK" ]; then LOG="$TMP/log"; else if [ $SYSTEM = mac ]; then LOG="$HOME/Library/Logs/$NAME/install.log"; else LOG="${XDG_STATE_HOME:-$HOME/.local/state}/orson-code/install.log"; fi; mkdir -p "${LOG%/*}" 2>/dev/null && : >"$LOG" 2>/dev/null || LOG="$TMP/log"; fi
   USER_PATH=$PATH
   # Where makers' installers tend to put things. New ones aren't in this terminal's PATH yet.
   export PATH="$PATH:$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.grok/bin" NONINTERACTIVE=1 CODEX_NON_INTERACTIVE=1 HOMEBREW_NO_ENV_HINTS=1
 
   banner
-  if [ $OS = linux ]; then check_linux; else check_mac; fi
+  if [ $SYSTEM = linux ]; then check_linux; else check_mac; fi
   check_packages
   fetch
   check_agents

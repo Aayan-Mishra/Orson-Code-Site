@@ -477,5 +477,7 @@ Installs Orson Code and helps set up the coding agents it works with.
 }
 
 $orsonCode = Install-OrsonCode -Check $Check -Yes $Yes -Dir $Dir -From $From -Force $Force -Help $Help | Select-Object -Last 1
-# As a file it can say how it went. In your own window that would close it.
+# As a file it can say how it went. In your own window that would close it, so it tidies up instead.
 if ($PSCommandPath) { exit $orsonCode }
+Remove-Item -LiteralPath Function:\Install-OrsonCode -ErrorAction SilentlyContinue
+Remove-Variable Check, Yes, Dir, From, Force, Help, orsonCode -ErrorAction SilentlyContinue

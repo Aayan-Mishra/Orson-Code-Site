@@ -35,7 +35,7 @@ export function Copy({ children, className, center = false }: { children?: React
         className="-mb-px border-b border-transparent py-2 text-white/75 transition-colors hover:text-white aria-pressed:border-white aria-pressed:text-white">{SYSTEMS[s].name}</button>)}</div>
       {/* All three are there, one on top of the other, so the panel keeps its size. */}
       <div className="grid">{(Object.keys(SYSTEMS) as System[]).map((s) => <code key={s} ref={s === system ? line : undefined} aria-hidden={s !== system} className={cn("[grid-area:1/1] font-mono text-[11.5px] text-white sm:text-[13px]", s !== system && "invisible")}>{SYSTEMS[s].command}</code>)}</div>
-      <p role="status" className="mt-1">{state === "copied" ? paste : state === "failed" ? `Copy the selected line. ${paste}` : needs}</p></div>
+      <p role="status" className="mt-1">{state === "copied" ? paste : state === "failed" ? `Copy the selected line. ${paste.replace("Now", "Then")}` : needs}</p></div>
   </div>;
 }
 export function ReadInstaller({ className }: { className?: string }) { return <a href={SYSTEMS[useSystem()].script} className={className}>Read the installer</a>; }
