@@ -1,5 +1,5 @@
 // Answers the interface and tells it what happens, the way the engine does. Nothing leaves this page.
-import type { Event, Member, Message, Part, Push, Segment, Settings, Thread } from "../../ui/src/types.ts";
+import type { Event, GitTree, Member, Message, Part, Push, Ref, Segment, Settings, Thread } from "../../ui/src/types.ts";
 import { scene, SPEED, still } from "./before.ts";
 import { ago, CART, cartDiffs, check, ev, filesOf, M, machine, NAMES, others, picks, projects, RETRY, retryDiff, seg, standings, thread, turn, WHOLE } from "./data.ts";
 
@@ -112,11 +112,20 @@ const begin = (a: { message: Message; project: string }) => {
 };
 const only = (what: string) => { throw new Error(`${what} That needs the real app.`); };
 const get = (id: string) => threads.get(id)!;
-type Args = { thread: string; project: string; message: Message; turn: number | null; settings: Settings; archived: boolean; title: string; id: string; data: string };
+type Args = { thread: string; commit: string; project: string; message: Message; turn: number | null; settings: Settings; archived: boolean; title: string; id: string; data: string };
+/** What the shop's own history looks like: newest first, with who came before by how many rows down. */
+const HISTORY: [subject: string, author: string, hours: number, before: number[], refs?: Ref[]][] = [
+  ["Merge the new search page", "Ada Park", 3, [2, 3], [{ kind: "head", name: "main" }, { kind: "remote", name: "origin/main" }]], ["Keep the retry key with the payment", "Sam Rivera", 5, [1], [{ kind: "branch", name: "payments/one-charge" }]],
+  ["Show prices with tax", "Ada Park", 8, [2]], ["Load search results as you type", "Sam Rivera", 20, [1], [{ kind: "remote", name: "origin/search" }]], ["Merge saved addresses", "Ada Park", 26, [2, 1], [{ kind: "tag", name: "v2.4" }]],
+  ["Remember the last address", "Lena Osei", 30, [2]], ["Sort orders by date", "Ada Park", 46, [2]], ["Save more than one address", "Lena Osei", 50, [1]], ["Move sign-in to its own folder", "Ada Park", 71, [1]], ["Start with a shop that sells one thing", "Ada Park", 96, []],
+];
+const idOf = (i: number) => [...`${i}`].reduce((h, c) => h * 33 + c.charCodeAt(0), 7919 * (i + 3)).toString(16).padStart(7, "a").repeat(8).slice(0, 40);
+const tree: GitTree = { head: idOf(0), more: false, commits: HISTORY.map(([subject, author, hours, before, refs = []], i) => ({ id: idOf(i), parents: before.map((n) => idOf(i + n)), at: Date.now() - hours * 3_600_000, author, subject, refs })) };
 const answers: Record<string, (a: Args) => unknown> = {
   state: () => ({ projects, threads: [...threads.values()], machine, settings, room: { suits: 3, most: 8 }, setups: [] }),
   events: (a) => events.get(a.thread) ?? [], diff: (a) => diffs.get(a.thread) ?? "", standings: (a) => a.project === "p1" ? standings : [], picks: () => picks,
   files: () => ["src/carts/store.ts", "src/carts/routes.ts", "src/session/sign-in.ts", "src/payments/create.ts", "src/payments/retry.ts", "app/cart/page.tsx", "test/retry.test.ts", "package.json"],
+  tree: () => tree, show: (a) => { const c = tree.commits.find((x) => x.id === a.commit), t = [...threads.values()].find((x) => x.commit && c?.refs.some((r) => r.name === x.branch)); return { message: c?.subject ?? "", diff: c?.id === tree.commits[1]!.id ? retryDiff : t ? diffs.get(t.id) ?? "" : "", big: false }; },
   checkout: () => ({ branch: "main", dirty: false, remote: false }), sites: () => ({ running: [{ port: 3000, program: "node", folder: "harbor-shop", own: true }], start: "npm run dev", on: true }),
   newThread: (a) => begin(a), send: (a) => {
     const t = get(a.thread), m = a.message, now = Date.now(), n = t.turns.length + 1;
