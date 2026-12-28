@@ -1,0 +1,20 @@
+/* The website draws the window around this, and scrolls past it. */
+html, body { overscroll-behavior: auto !important; }
+* { overscroll-behavior: auto !important; }
+.go, .b, .row, button { cursor: pointer; }
+/* Close-ups show one part of the window. */
+[data-only] .fold { display: none; }
+[data-only="talk"] .bar, [data-only="talk"] .foot, [data-only="talk"] .main > header { display: none; }
+[data-only] .o, [data-only] .sheet { background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; }
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none !important; }
+[data-only="new"] .bar, [data-only="new"] .fresh > .mark, [data-only="new"] .fresh > .big { display: none; }
+[data-only="new"] .fresh { padding-top: 26px !important; margin-top: 0 !important; }
+[data-only="talk"] .talk { padding-bottom: 0 !important; mask: linear-gradient(transparent, #000 34px) !important; }
+[data-only="talk"] .talk > div { padding-top: 26px !important; padding-bottom: 26px !important; }
+/* On a phone this is narrower than the app ever gets. */
+@media (max-width: 500px) {
+  .aside { width: 100% !important; }
+  .beside > header { padding-left: calc(var(--lead) + 30px) !important; }
+  .beside > header .b[title], .beside > header .stat { display: none; }
+}

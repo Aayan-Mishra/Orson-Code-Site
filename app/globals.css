@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --color-ink: #f2f2f2;
+  --color-dim: #a6a6a8;
+  --color-faint: #8d8d90;
+  --color-line: rgb(255 255 255 / 0.12);
+  /* The names shadcn components expect. */
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-background: #0b0b0c;
+  --color-ok: #4fbf87;
+  --color-no: #ec6a62;
+}
+
+html { background: #000; color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 110px; }
+body { background: #000; color: var(--color-ink); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: rgb(255 255 255 / 0.26); }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+button { cursor: pointer; }
+
+@layer components {
+  .wrap { width: 100%; max-width: 1328px; margin-inline: auto; padding-inline: clamp(20px, 2.6vw, 32px); }
+  .huge { font-size: clamp(2.75rem, 7.6vw, 7rem); line-height: 1; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; }
+  .big { font-size: clamp(2.4rem, 5.6vw, 4.9rem); line-height: 1.03; font-weight: 500; letter-spacing: -0.045em; text-wrap: balance; }
+  .lead { color: var(--color-dim); font-size: clamp(1.06rem, 1.45vw, 1.25rem); line-height: 1.5; max-width: 34em; text-wrap: balance; }
+  .band { padding-block: clamp(84px, 10.500vw, 160px); }
+  .logo { display: inline-block; flex: none; background: currentColor; mask: var(--src) center / contain no-repeat; }
+  .pill { display: inline-flex; align-items: center; gap: 9px; height: 50px; padding-inline: 24px; border-radius: 99px; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; transition: background-color 0.2s, transform 0.2s; &:active { transform: scale(0.98); } &:focus-visible { border-radius: 99px; } }
+  .lift { text-shadow: 0 0 18px rgb(14 14 52 / 0.55), 0 1px 3px rgb(14 14 52 / 0.35); }
+  .panel { aspect-ratio: 1 / 1.02; @media (width >= 40rem) { aspect-ratio: 3 / 2.1; } border-radius: clamp(14px, 1.6vw, 22px); overflow: hidden; isolation: isolate; }
+  /* The window, and the part of it that a close-up shows. */
+  .frame { border-radius: clamp(9px, 1vw, 14px); background: #0b0b0b; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 50px 120px -30px rgb(0 0 0 / 0.75); }
+  .card { overflow: hidden; border-radius: clamp(12px, 1.300vw, 18px); background: rgb(16 16 18 / 0.93); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 30px 80px -20px rgb(0 0 0 / 0.6); }
+  /* Keeps white text readable however bright the sky gets behind it. */
+  .shade { background: radial-gradient(56% 38% at 50% 40%, rgb(12 16 58 / 0.42), transparent); }
+  .fade-out { mask-image: linear-gradient(#000 70%, transparent); }
+  .fade-in { mask-image: linear-gradient(transparent, #000 40%, #000 84%, transparent); }
+  .grain { opacity: 0.32; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.4'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .rise { animation: rise 1.4s cubic-bezier(0.16, 0.8, 0.24, 1) 0.24s backwards; }
+  /* Things settle as they come into view. Browsers that can't do this simply show them. */
+  @supports (animation-timeline: view()) { .reveal { animation: enter linear both; animation-timeline: view(); animation-range: entry 0% entry min(46%, 380px); } }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(26px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(110px) scale(0.985); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition-duration: 0.01ms !important; }
+}

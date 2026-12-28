@@ -1,0 +1,4 @@
+version=0.2.0
+file=releases/orson-code-0.2.0-macos-arm64.tar.gz
+sha256=1c6b7115aead83b3f9231bb6014ab9d6a379c982ada0f069f4eb8a82e02fd62e
+size=8374890

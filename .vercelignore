@@ -1,0 +1,5 @@
+# With the slash, or it would leave out public/demo as well.
+node_modules
+.next
+/shots
+/demo

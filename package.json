@@ -1,0 +1,31 @@
+{
+  "name": "orson-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev --port 5210",
+    "build": "next build",
+    "start": "next start --port 5210",
+    "demo": "cd .. && vite build --config site/demo/vite.config.ts",
+    "shots": "node shots/sky.mjs && node shots/take.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}
