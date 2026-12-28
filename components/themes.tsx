@@ -18,9 +18,10 @@ const TABS = [
   ["changes", "Changes", "Read every line an agent wrote before any of it reaches your folder."],
   ["terminal", "Terminal", "A real one, in the agent’s copy of the project, so your own work isn’t disturbed."],
   ["browser", "Browser", "Start what the agent built and look at it right there, as wide as a phone or a desktop."],
+  ["tree", "Git tree", "Every branch, merge and tag. Click a commit to see what it changed."],
 ] as const;
 
-/** One window that shows its three panels and its six themes when asked. */
+/** One window that shows its four panels and its six themes when asked. */
 export function Themes() {
   const [tab, setTab] = useState("changes"), [look, setLook] = useState("graphite"), [theme, setTheme] = useState("dark"), frame = useRef<HTMLIFrameElement>(null);
   const say = (m: Say) => frame.current?.contentWindow?.postMessage(m, location.origin);
@@ -28,10 +29,10 @@ export function Themes() {
   return <div>
     <div className="mx-auto mb-8 max-w-[600px] text-center">
       <div role="group" aria-label="What’s beside the conversation" className="inline-flex rounded-full bg-white/[0.08] p-1">{TABS.map(([id, name]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); say({ do: "tab", tab: id }); }}
-        className={cn("h-10 rounded-full px-4 text-[15px] font-medium transition-colors sm:px-6", tab === id ? "bg-white text-black" : "text-dim hover:text-ink")}>{name}</button>)}</div>
+        className={cn("h-10 rounded-full px-3 text-[14px] max-[375px]:px-2 font-medium whitespace-nowrap transition-colors sm:px-6 sm:text-[15px]", tab === id ? "bg-white text-black" : "text-dim hover:text-ink")}>{name}</button>)}</div>
       <p className="mt-4 min-h-[3em] text-dim">{TABS.find((t) => t[0] === tab)![2]}</p>
     </div>
-    <div className="frame relative"><Live scene="window" width={1280} small={430} frame={frame} label="A finished thread in Orson Code, with its changes, terminal and browser beside it" className="aspect-[2/3] rounded-[inherit] sm:aspect-[1280/800]"
+    <div className="frame relative"><Live scene="window" width={1280} small={430} frame={frame} label="A finished thread in Orson Code, with its changes, terminal, browser and Git tree beside it" className="aspect-[2/3] rounded-[inherit] sm:aspect-[1280/800]"
       still={<><Image src="/app/window.webp" alt="" width={2560} height={1600} className="hidden size-full sm:block" /><Image src="/app/window-small.webp" alt="" width={860} height={1290} className="size-full sm:hidden" /></>} /><Lights /></div>
     <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
       <div role="group" aria-label="Theme" className="flex flex-wrap justify-center gap-1">{LOOKS.map(([id, label, win, pop, inv]) => <button key={id} type="button" aria-pressed={look === id} onClick={() => recolor(id, theme)}

@@ -52,7 +52,7 @@ export default function Home() {
         <p>It knows which agent got your tests to pass on this kind of work, in this project, and it tells you why it chose. If an agent hits its limit, another one takes over.</p></Feature>
     </div>
 
-    <section aria-labelledby="window" className="band"><div className="wrap"><Head id="window" title="All of it in one window">The conversation is on the left. What changed and a terminal are on the right, and on a Mac, a browser too. Try it, it’s live.</Head></div>
+    <section aria-labelledby="window" className="band"><div className="wrap"><Head id="window" title="All of it in one window">The conversation is on the left. What changed, a terminal and the project’s Git tree are on the right, and on a Mac, a browser too. Try it, it’s live.</Head></div>
       <div className="reveal mx-auto w-full max-w-[1328px] px-4 sm:px-8"><Themes /></div></section>
 
     <section aria-labelledby="terminal" className="wrap band">
