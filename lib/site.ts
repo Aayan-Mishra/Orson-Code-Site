@@ -1,2 +1,8 @@
 export const SITE = "https://orson.aayanmishra.com";
-export const INSTALL = `curl -fsSL ${SITE}/install.sh | bash`;
+/** How each system installs it, and what it needs. */
+export const SYSTEMS = {
+  mac: { name: "macOS", command: "curl -fsSL https://orson.aayanmishra.com/install.sh | bash", script: "/install.sh", needs: "For Macs with Apple silicon, macOS 12 or newer.", paste: "Now paste it into Terminal and press return." },
+  linux: { name: "Linux", command: "curl -fsSL https://orson.aayanmishra.com/install.sh | bash", script: "/install.sh", needs: "For Ubuntu 22.04, Debian 12, Fedora, Arch and newer.", paste: "Now paste it into a terminal and press Enter." },
+  windows: { name: "Windows", command: "irm https://orson.aayanmishra.com/install.ps1 | iex", script: "/install.ps1", needs: "For 64-bit Windows 10 and 11.", paste: "Now paste it into PowerShell and press Enter." },
+} as const;
+export type System = keyof typeof SYSTEMS;

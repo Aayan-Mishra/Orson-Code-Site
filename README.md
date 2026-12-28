@@ -1,6 +1,6 @@
 # Orson Code's home page
 
-The site at [orson.aayanmishra.com](https://orson.aayanmishra.com), made with Next.js. It also serves the installer and the Mac app. The app itself is in [Orson-Code](https://github.com/Aayan-Mishra/Orson-Code).
+The site at [orson.aayanmishra.com](https://orson.aayanmishra.com), made with Next.js. It also serves `install.sh` and `install.ps1`, which are copies of the ones in [Orson-Code](https://github.com/Aayan-Mishra/Orson-Code), where the app is. They get the app from that repository's releases, so there has to be one before the install commands work.
 
 ## Work on it
 

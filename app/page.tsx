@@ -1,4 +1,4 @@
-import { Copy } from "@/components/copy";
+import { Copy, ReadInstaller } from "@/components/copy";
 import { Feature, Footer, Logo, Nav } from "@/components/bits";
 import { Demo } from "@/components/hero";
 import { Live } from "@/components/live";
@@ -11,7 +11,7 @@ import { Themes } from "@/components/themes";
 const AGENTS = [["claude", "Claude Code"], ["codex", "Codex"], ["antigravity", "Antigravity"], ["grok", "Grok Build"], ["muse", "Muse Code"], ["opencode", "OpenCode"], ["devin", "Devin"], ["ollama", "Local models"]] as const;
 const FACTS = [
   ["Your own accounts", "Orson runs the real programs. You sign in with their makers, and Orson never asks for a password."],
-  ["Or no account at all", "With Ollama on your Mac, one click downloads a model that fits, and it runs right there. Orson finds LM Studio too."],
+  ["Or no account at all", "With Ollama, one click downloads a model that fits your computer, and it runs right there. Orson finds LM Studio too."],
   ["Anything else, too", "If a program takes a request and changes files, you can add it with its command."],
 ] as const;
 const CAN = ["Change its own copy of your project", "Run your tests in a throwaway Linux VM", "Use the internet"];
@@ -27,8 +27,8 @@ export default function Home() {
       <div className="absolute inset-x-0 top-0 h-[min(1240px,150svh)] fade-out"><Sky moving first /><div className="shade absolute inset-0" /></div>
       <div className="relative px-6 pt-[clamp(120px,17svh,190px)] text-center">
         <h1 className="huge enter">Your coding agents,<br /> working together.</h1>
-        <p className="enter mx-auto mt-7 max-w-[33em] text-[clamp(1.08rem,1.5vw,1.32rem)] leading-[1.45] text-white/90 text-balance [animation-delay:90ms]">One Mac app for the agents and subscriptions you already have. Give them a job, and get back one result that passes your tests.</p>
-        <Copy center className="enter mt-9 [animation-delay:180ms]"><a href="#teams" className="pill bg-white/15 text-white backdrop-blur-md hover:bg-white/25">See how it works</a></Copy>
+        <p className="enter mx-auto mt-7 max-w-[33em] text-[clamp(1.08rem,1.5vw,1.32rem)] leading-[1.45] text-white/90 text-balance [animation-delay:90ms]">One app for the agents and subscriptions you already have. Give them a job, and get back one result that passes your tests.</p>
+        <Copy center className="enter mt-9 [animation-delay:180ms]"><a href="#teams" className="pill bg-[rgb(11_11_26/0.42)] text-white backdrop-blur-md hover:bg-[rgb(11_11_26/0.6)]">See how it works</a></Copy>
       </div>
       <div className="relative mx-auto mt-[clamp(52px,8svh,88px)] w-full max-w-[1328px] px-4 sm:px-8"><Demo /></div>
     </section>
@@ -52,7 +52,7 @@ export default function Home() {
         <p>It knows which agent got your tests to pass on this kind of work, in this project, and it tells you why it chose. If an agent hits its limit, another one takes over.</p></Feature>
     </div>
 
-    <section aria-labelledby="window" className="band"><div className="wrap"><Head id="window" title="All of it in one window">The conversation is on the left. What changed, a terminal and a browser are on the right. Try it, it’s live.</Head></div>
+    <section aria-labelledby="window" className="band"><div className="wrap"><Head id="window" title="All of it in one window">The conversation is on the left. What changed and a terminal are on the right, and on a Mac, a browser too. Try it, it’s live.</Head></div>
       <div className="reveal mx-auto w-full max-w-[1328px] px-4 sm:px-8"><Themes /></div></section>
 
     <section aria-labelledby="terminal" className="wrap band">
@@ -65,15 +65,16 @@ export default function Home() {
       <Head id="safety" title="Let them loose">They work without asking you about every step, because there’s little they can break.</Head>
       <div className="reveal mx-auto grid max-w-[1080px] gap-x-20 gap-y-14 md:grid-cols-2">{([["An agent can", CAN], ["An agent can’t", CANT]] as const).map(([title, list]) => <div key={title}><h3 className="pb-5 text-[17px] text-faint">{title}</h3>
         <ul>{list.map((x) => <li key={x} className="border-t border-line py-5 text-[clamp(1.12rem,1.6vw,1.35rem)] leading-snug tracking-[-0.02em]">{x}</li>)}</ul></div>)}</div>
-      <p className="mx-auto mt-10 max-w-[1080px] text-[15px] text-faint text-pretty">That’s unless you give an agent full access. What’s inside the project itself is open to it, and it can use the internet, so keep passwords out of the project. VMs need macOS 26 and Apple’s container tool, or Docker.</p>
+      <p className="mx-auto mt-10 max-w-[1080px] text-[15px] text-faint text-pretty">That’s unless you give an agent full access. What’s inside the project itself is open to it, and it can use the internet, so keep passwords out of the project. VMs need Docker, or macOS 26 and Apple’s container tool.</p>
+      <p className="mx-auto mt-4 max-w-[1080px] text-[15px] text-faint text-pretty">On Windows, agents can read your other files. They still can’t change them.</p>
     </section>
 
     <section aria-labelledby="install" className="relative overflow-hidden">
       <div className="absolute inset-0 fade-in"><Sky moving look="end" /><div className="shade absolute inset-0" /></div>
       <div className="relative flex min-h-[min(860px,100svh)] flex-col items-center justify-center px-6 pt-40 pb-24 text-center">
         <h2 id="install" className="huge">Put them to work.</h2>
-        <Copy center className="mt-10"><a href="/install.sh" className="pill bg-white/15 text-white backdrop-blur-md hover:bg-white/25">Read the installer</a></Copy>
-        <p className="mt-8 max-w-[38em] lift text-[15px] text-white/90 text-pretty">It checks your Mac, finds the agents you have, and offers to install, update or sign in to the rest. It only runs what you pick.</p>
+        <p className="mt-7 max-w-[33em] text-[clamp(1.08rem,1.5vw,1.32rem)] leading-[1.45] text-white/90 text-balance">The installer checks your computer, finds the agents you have, and offers to install, update or sign in to the rest. It only runs what you pick.</p>
+        <Copy center className="mt-10"><ReadInstaller className="pill bg-[rgb(11_11_26/0.42)] text-white backdrop-blur-md hover:bg-[rgb(11_11_26/0.6)]" /></Copy>
       </div>
     </section>
   </main><Footer /></>;

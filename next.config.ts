@@ -13,7 +13,7 @@ const config: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" },
     ] },
     // So a browser shows the installer to people who want to read it first, and nobody gets an old one.
-    ...["/install.sh", "/latest.txt"].map((source) => ({ source, headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }, { key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] })),
+    ...["/install.sh", "/install.ps1"].map((source) => ({ source, headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }, { key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] })),
   ],
 };
 export default config;

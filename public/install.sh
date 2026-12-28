@@ -1,13 +1,15 @@
 #!/bin/bash
-# Installs Orson Code, and helps set up the coding agents it works with.
+# Installs Orson Code on macOS and Linux, and helps set up the coding agents it works with.
+# On Windows there's install.ps1 for that. This starts it, if it's run in Git Bash.
 #
 #   curl -fsSL https://orson.aayanmishra.com/install.sh | bash
 #   curl -fsSL https://orson.aayanmishra.com/install.sh | bash -s -- --check
 #
 # The app comes with a command for the terminal, `orson`, which is linked from ~/.local/bin.
 #
-# It never uses sudo itself, and only runs what you pick. Agents are installed with their own
-# maker's command, which is shown before it runs. Running this again updates everything.
+# It only runs what you pick, and shows every command before it does. Agents are installed with
+# their own maker's command. The only ones that use sudo are for your Linux's own packages.
+# Running this again updates everything.
 
 if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash:  curl -fsSL https://orson.aayanmishra.com/install.sh | bash"; exit 1; fi
 
@@ -15,18 +17,20 @@ if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash:  curl -fsSL
 # halfway, nothing happens at all. It has to work with the bash that comes with macOS, 3.2.
 
 SITE="https://orson.aayanmishra.com"
+FILES="https://github.com/Aayan-Mishra/Orson-Code/releases/latest/download"
 ID="code.orson.desktop"
 NAME="Orson Code"
 MIN_MACOS=12
+MIN_GLIBC=35
 US=$'\037'
 
 usage() {
   cat <<EOF
 Installs Orson Code and helps set up the coding agents it works with.
 
-  --check        Look at this Mac and its agents. Changes nothing.
+  --check        Look at this computer and its agents. Changes nothing.
   --yes, -y      Don't ask anything. Installs Orson and leaves the agents as they are.
-  --dir FOLDER   Where to put the app, instead of Applications.
+  --dir FOLDER   Where to put the app, instead of Applications or ~/.local/share.
   --from PLACE   Install from another address or folder, for testing.
   --force        Install again, even if this version is already here.
   --help, -h     Show this.
@@ -206,9 +210,9 @@ progress() { # pid, file, bytes
   wait "$pid"
 }
 # macOS has no `timeout`.
-limit() { if command -v perl >/dev/null 2>&1; then perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; else shift; "$@"; fi; }
+limit() { if command -v timeout >/dev/null 2>&1; then timeout "$@"; elif command -v perl >/dev/null 2>&1; then perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; else shift; "$@"; fi; }
 # The same, away from this terminal. To find out what the app will see, Orson starts your shell, and a shell takes over the terminal it's in.
-apart() { if command -v perl >/dev/null 2>&1; then exec perl -MPOSIX=setsid -e 'setsid(); alarm shift; exec @ARGV or exit 127' "$@"; else shift; exec "$@"; fi; }
+apart() { if command -v setsid >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1; then exec setsid -w timeout "$@"; elif command -v perl >/dev/null 2>&1; then exec perl -MPOSIX=setsid -e 'setsid(); alarm shift; exec @ARGV or exit 127' "$@"; else shift; exec "$@"; fi; }
 
 # ---- Ending
 
@@ -303,11 +307,50 @@ choose() {
   show_cursor
 }
 
-# ---- This Mac
+# ---- This computer
 
+OS=""; PLATFORM=""; THIS="this computer"
+which_computer() {
+  case "$(uname -s)" in
+    Darwin) OS=mac; THIS="this Mac" ;;
+    Linux) OS=linux ;;
+    MINGW*|MSYS*|CYGWIN*) OS=windows ;;
+    *) echo "There's a version of $NAME for macOS, Linux and Windows, but not for $(uname -s)." >&2; exit 1 ;;
+  esac
+}
+# Windows has its own installer. The options are the same.
+over_to_windows() {
+  local beside ps='$f = Join-Path ([IO.Path]::GetTempPath()) "orson-install.ps1"; [Net.ServicePointManager]::SecurityProtocol = "Tls12"; Invoke-WebRequest -UseBasicParsing "'$SITE'/install.ps1" -OutFile $f; & $f @args; exit $LASTEXITCODE'
+  # From a copy of the project, it's there already.
+  beside="$(dirname "${BASH_SOURCE[0]:-/}")/install.ps1"
+  [ ! -f "$beside" ] || ps="& '$(cygpath -w "$beside" | sed "s/'/''/g")' @args; exit \$LASTEXITCODE"
+  local a all=""
+  # It has one dash where this has two.
+  for a in "$@"; do case "$a" in --*) all="$all -${a#--}" ;; -*) all="$all $a" ;; *) all="$all '$(printf '%s' "$a" | sed "s/'/''/g")'" ;; esac; done
+  if [ -t 1 ] && { exec 3</dev/tty; } 2>/dev/null; then exec powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { $ps }$all" <&3; fi
+  exec powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { $ps }$all" </dev/null
+}
+check_linux() {
+  local name v free memory chip
+  name=$( . /etc/os-release 2>/dev/null; printf '%s' "${NAME:-Linux}" ); v=$( . /etc/os-release 2>/dev/null; printf '%s' "${VERSION_ID:-}" )
+  case "$(uname -m)" in x86_64|amd64) PLATFORM=linux-x64; chip="64-bit Intel or AMD" ;; aarch64|arm64) PLATFORM=linux-arm64; chip="64-bit ARM" ;; *) fail "$NAME needs a 64-bit Intel, AMD or ARM computer. This one is $(uname -m)." ;; esac
+  # What nearly every program on Linux is built on. Alpine and a few others use something else.
+  free=$(getconf GNU_LIBC_VERSION 2>/dev/null | sed -nE 's/^glibc ([0-9]+)\.([0-9]+).*/\1 \2/p')
+  [ -n "$free" ] || fail "$NAME needs a Linux with glibc, such as Ubuntu, Debian, Fedora or Arch."
+  { [ "${free% *}" -gt 2 ] || [ "${free#* }" -ge $MIN_GLIBC ]; } || fail "$name $v is too old for $NAME." "It needs glibc 2.$MIN_GLIBC, which is in Ubuntu 22.04, Debian 12, Fedora 36 and anything newer."
+  free=$(df -Pk "$HOME" 2>/dev/null | awk 'NR == 2 { print int($4 / 1000000) }'); memory=$(awk '/^MemTotal/ { print int($2 / 1000000 + 0.5) }' /proc/meminfo 2>/dev/null)
+  title "This computer"
+  line "$OK" "$name" "${v:-Linux}" "$chip" ""
+  line "$OK" "Memory" "${memory:-0} GB" "$([ "${memory:-0}" -ge 16 ] || echo "small local models only")" ""
+  if [ "${free:-0}" -lt 1 ]; then line "$BAD" "Disk" "less than 1 GB free" "" ""; fail "There isn${APOS}t enough room on the disk." "$NAME needs about 100 MB, and agents need some for copies of your projects."; fi
+  line "$OK" "Disk" "$free GB free" "" ""
+  DESKTOP=""; [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || DESKTOP=1
+  if grep -qi microsoft /proc/version 2>/dev/null; then quiet "This is Linux inside Windows. For projects that are in Windows itself, run the installer there instead."
+  elif [ -z "$DESKTOP" ]; then quiet "There${APOS}s no desktop here, so the app can${APOS}t open a window. The orson command works without one."; fi
+}
 check_mac() {
   local v major chip free memory
-  [ "$(uname -s)" = Darwin ] || fail "There${APOS}s only a Mac version of $NAME so far."
+  PLATFORM=macos-arm64; DESKTOP=1
   v=$(sw_vers -productVersion 2>/dev/null); major=${v%%.*}
   [ "${major:-0}" -ge $MIN_MACOS ] 2>/dev/null || fail "$NAME needs macOS $MIN_MACOS or newer. This is macOS ${v:-unknown}."
   # A terminal can run as an Intel program on a Mac that isn't one.
@@ -328,11 +371,52 @@ find_brew() {
   for b in /opt/homebrew/bin/brew "$(command -v brew 2>/dev/null)" /usr/local/bin/brew; do if [ -n "$b" ] && [ -x "$b" ]; then BREW=$b; return; fi; done
 }
 first_number() { printf '%s\n' "$1" | sed -nE 's/^[^0-9]*([0-9]+(\.[0-9]+)+).*/\1/p' | head -1; }
+# What this Linux calls things, and how it installs them.
+PACKAGES=""
+find_packages() {
+  if command -v apt-get >/dev/null 2>&1; then PACKAGES=apt; NAMES="webkit=libwebkit2gtk-4.1-0 bwrap=bubblewrap git=git gh=gh"; GET="sudo apt-get update && sudo apt-get install -y"
+  elif command -v dnf >/dev/null 2>&1; then PACKAGES=dnf; NAMES="webkit=webkit2gtk4.1 bwrap=bubblewrap git=git gh=gh"; GET="sudo dnf install -y"
+  elif command -v pacman >/dev/null 2>&1; then PACKAGES=pacman; NAMES="webkit=webkit2gtk-4.1 bwrap=bubblewrap git=git gh=github-cli"; GET="sudo pacman -S --needed --noconfirm"
+  elif command -v zypper >/dev/null 2>&1; then PACKAGES=zypper; NAMES="webkit=libwebkit2gtk-4_1-0 bwrap=bubblewrap git=git gh=gh"; GET="sudo zypper --non-interactive install"; fi
+}
+package() { local n; for n in $NAMES; do [ "${n%%=*}" != "$1" ] || { printf '%s' "${n#*=}"; return; }; done; }
+has_library() { { ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null | grep -qF "$1"; }
+# Whether bubblewrap may do its work. Ubuntu doesn't let it, unless it's told to.
+can_wrap() { limit 10 bwrap --ro-bind / / --dev /dev --proc /proc --unshare-pid true >/dev/null 2>&1; }
+APPARMOR_FROM=/usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+APPARMOR_TO=/etc/apparmor.d/bwrap-userns-restrict
+# In one go, or two answers at the same moment would end up in each other.
+put() { printf '%s\n' "$1$US$2$US$3${4:+$US$4}"; }
+look_at_linux() {
+  local v v2
+  ( if has_library libwebkit2gtk-4.1.so.0; then put webkit ok "" ""; else put webkit missing "" "the window needs it"; fi ) &
+  (
+    if command -v bwrap >/dev/null 2>&1; then
+      v=$(first_number "$(limit 10 bwrap --version 2>/dev/null)")
+      if can_wrap; then put bwrap ok "$v" "keeps agents in"; else put bwrap blocked "$v" "this system blocks it"; fi
+    else put bwrap missing "" "keeps agents in"; fi
+  ) &
+  (
+    v=$(first_number "$(limit 10 git --version 2>/dev/null)")
+    if [ -z "$v" ]; then put git missing "" "Orson needs it"
+    elif [ "${v%%.*}" -gt 2 ] || { [ "${v%%.*}" = 2 ] && v2=${v#*.} && [ "${v2%%.*}" -ge 40 ]; }; then put git ok "$v" ""
+    else put git old "$v" "teams of agents need 2.40"; fi
+  ) &
+  look_at_both
+  wait
+}
+look_at_both() {
+  (
+    if command -v gh >/dev/null 2>&1; then v=$(first_number "$(limit 10 gh --version 2>/dev/null)"); if limit 10 gh auth token >/dev/null 2>&1; then put gh ok "$v" ""; else put gh out "$v" "not signed in"; fi
+    else put gh missing "" "for opening pull requests"; fi
+  ) &
+  (
+    if command -v node >/dev/null 2>&1; then put node ok "$(first_number "$(limit 10 node --version 2>/dev/null)")" ""; else put node missing "" "only if your projects use it"; fi
+  ) &
+}
 # Runs in the background. Writes a line for each answer.
 look_at_packages() {
   local v v2
-  # In one go, or two answers at the same moment would end up in each other.
-  put() { printf '%s\n' "$1$US$2$US$3${4:+$US$4}"; }
   (
     # Asking for git without these would open a window.
     if v=$(xcode-select -p 2>/dev/null) && [ -d "$v" ]; then
@@ -346,13 +430,7 @@ look_at_packages() {
     elif [ "${v%%.*}" -gt 2 ] || { [ "${v%%.*}" = 2 ] && v2=${v#*.} && [ "${v2%%.*}" -ge 40 ]; }; then put git ok "$v" ""
     else put git old "$v" "teams of agents need 2.40"; fi
   ) &
-  (
-    if command -v gh >/dev/null 2>&1; then v=$(first_number "$(limit 10 gh --version 2>/dev/null)"); if limit 10 gh auth token >/dev/null 2>&1; then put gh ok "$v" ""; else put gh out "$v" "not signed in"; fi
-    else put gh missing "" "for opening pull requests"; fi
-  ) &
-  (
-    if command -v node >/dev/null 2>&1; then put node ok "$(first_number "$(limit 10 node --version 2>/dev/null)")" ""; else put node missing "" "only if your projects use it"; fi
-  ) &
+  look_at_both
   (
     if [ -n "$BREW" ]; then
       put brew ok "$(first_number "$(HOMEBREW_NO_AUTO_UPDATE=1 limit 10 "$BREW" --version 2>/dev/null)")" ""
@@ -366,13 +444,16 @@ look_at_packages() {
   ) &
   wait
 }
-MISSING_TOOLS=""; GH=""; OUTDATED=""
+MISSING_TOOLS=""; GH=""; OUTDATED=""; NEEDS=""; BLOCKED=""
 take_packages() {
   local k s v n mark
   while IFS=$US read -r k s v n; do
     if [ "$k" = newer ]; then case " $OUTDATED" in *" $s="*) ;; *) OUTDATED="$OUTDATED$s=$v " ;; esac; continue; fi
     case "$s" in ok) mark=$OK ;; old) mark=$NEW ;; out) mark=$OUT ;; *) mark=$NONE ;; esac
     [ "$k$s" != toolsmissing ] || { MISSING_TOOLS=1; mark=$BAD; }
+    if [ $OS = linux ]; then
+      case "$k$s" in webkitmissing|bwrapmissing|gitmissing) mark=$BAD; case " $NEEDS " in *" $k "*) ;; *) NEEDS="$NEEDS$k " ;; esac ;; bwrapblocked) mark=$BAD; BLOCKED=1 ;; esac
+    fi
     [ "$k" != gh ] || GH=$s
     case " $OUTDATED" in *" $k="*) [ "$s" = missing ] || { mark=$NEW; to=${OUTDATED#*"$k="}; v="$v $TO ${to%% *}"; } ;; esac
     row_set "$k" "$mark" "$v" "$n"
@@ -381,10 +462,17 @@ take_packages() {
 check_packages() {
   local to
   title "Tools and packages"
-  find_brew
-  row_start; row_add tools "Command Line Tools"; row_add git "Git"; row_add gh "GitHub CLI"; row_add node "Node"; row_add brew "Homebrew"
+  row_start
   : >"$TMP/packages"
-  look_at_packages >"$TMP/packages" 2>/dev/null & JOB=$!
+  if [ $OS = linux ]; then
+    find_packages
+    row_add webkit "WebKitGTK"; row_add bwrap "bubblewrap"; row_add git "Git"; row_add gh "GitHub CLI"; row_add node "Node"
+    look_at_linux >"$TMP/packages" 2>/dev/null & JOB=$!
+  else
+    find_brew
+    row_add tools "Command Line Tools"; row_add git "Git"; row_add gh "GitHub CLI"; row_add node "Node"; row_add brew "Homebrew"
+    look_at_packages >"$TMP/packages" 2>/dev/null & JOB=$!
+  fi
   watch_rows $JOB "$TMP/packages" take_packages; JOB=""
 }
 
@@ -393,8 +481,11 @@ check_packages() {
 get() { # address, file
   curl -fsSL --proto "$PROTO" --proto-redir "$PROTO" --retry 2 --connect-timeout 15 "$1" -o "$2" 2>>"$LOG"
 }
-version_at() { /usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
-id_at() { /usr/bin/plutil -extract CFBundleIdentifier raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
+sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+# Where things are in the app. On a Mac it's a bundle, on Linux a folder.
+command_in() { if [ $OS = mac ]; then printf '%s' "$1/Contents/MacOS/orson"; else printf '%s' "$1/orson"; fi; }
+version_at() { if [ $OS = linux ]; then head -1 "$1/VERSION" 2>/dev/null; return; fi; /usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
+id_at() { if [ $OS = linux ]; then [ ! -f "$1/VERSION" ] || [ ! -f "$1/orson-code" ] || printf '%s' "$ID"; return; fi; /usr/bin/plutil -extract CFBundleIdentifier raw -o - "$1/Contents/Info.plist" 2>/dev/null; }
 older() { # is $1 older than $2
   local a b i=0 x=$1 y=$2
   while [ $i -lt 3 ]; do
@@ -408,7 +499,8 @@ older() { # is $1 older than $2
 }
 find_app() {
   local d
-  if [ -n "$DIR" ]; then APP="$DIR/$NAME.app"
+  if [ $OS = linux ]; then APP="${DIR:-${XDG_DATA_HOME:-$HOME/.local/share}}/orson-code"
+  elif [ -n "$DIR" ]; then APP="$DIR/$NAME.app"
   else
     APP="/Applications/$NAME.app"
     # Without the right to change that folder there's a personal one.
@@ -429,12 +521,13 @@ fetch() {
   get "$FROM/latest.txt" "$TMP/latest" & turn $! "Looking for the newest version" || fail "Couldn${APOS}t reach ${FROM#https://}." "Check your connection, then run this again."
   # Only these are read, and only in the shape they should have.
   while IFS='=' read -r k v; do
-    case "$k" in version) VERSION=$v ;; file) file=$v ;; sha256) sum=$v ;; size) size=$v ;; esac
+    case "$k" in version) VERSION=$v ;; "$PLATFORM") file=${v%% *}; v=${v#* }; size=${v%% *}; sum=${v#* } ;; esac
   done <"$TMP/latest"
   case "$VERSION" in ""|*[!0-9A-Za-z.-]*) VERSION="" ;; esac
   case "$file" in ""|*[!0-9A-Za-z._/-]*|*..*|/*) file="" ;; esac
   case "$sum" in *[!0-9a-f]*) sum="" ;; esac
   case "$size" in ""|0*|*[!0-9]*) size="" ;; esac
+  [ -z "$VERSION" ] || grep -q "^$PLATFORM=" "$TMP/latest" || fail "$NAME $VERSION isn${APOS}t there for this kind of computer yet." "It would be called $PLATFORM. Please try again later."
   [ -n "$VERSION" ] && [ -n "$file" ] && [ ${#sum} = 64 ] && [ -n "$size" ] || fail "The list of versions at ${FROM#https://} doesn${APOS}t make sense." "That${APOS}s our mistake, not yours. Please try again later."
 
   if [ -n "$HERE" ] && ! older "$HERE" "$VERSION" && [ -z "$FORCE" ]; then
@@ -442,10 +535,10 @@ fetch() {
   fi
   get "$FROM/$file" "$TMP/app.tar.gz" & pid=$!
   progress $pid "$TMP/app.tar.gz" "$size" || fail "The download didn${APOS}t finish." "Run this again to start over."
-  [ "$(shasum -a 256 "$TMP/app.tar.gz" | cut -d' ' -f1)" = "$sum" ] || fail "The download isn${APOS}t what it should be, so nothing was installed." "Please try again. If it keeps happening, something is changing it on the way."
+  [ "$(sha "$TMP/app.tar.gz")" = "$sum" ] || fail "The download isn${APOS}t what it should be, so nothing was installed." "Please try again. If it keeps happening, something is changing it on the way."
   mkdir "$TMP/new" && tar -xzf "$TMP/app.tar.gz" -C "$TMP/new" 2>>"$LOG" || fail "The download couldn${APOS}t be unpacked."
-  SOURCE="$TMP/new/$NAME.app"; FRESH=1
-  [ "$(id_at "$SOURCE")" = "$ID" ] && codesign --verify --deep --strict "$SOURCE" 2>>"$LOG" || fail "The app in the download is damaged, so nothing was installed."
+  if [ $OS = linux ]; then SOURCE="$TMP/new/orson-code"; else SOURCE="$TMP/new/$NAME.app"; fi; FRESH=1
+  [ "$(id_at "$SOURCE")" = "$ID" ] && { [ $OS = linux ] || codesign --verify --deep --strict "$SOURCE" 2>>"$LOG"; } || fail "The app in the download is damaged, so nothing was installed."
   if [ -n "$HERE" ] && [ "$HERE" != "$VERSION" ]; then line "$NEW" "$NAME" "$HERE $TO $VERSION" "downloaded and checked" ""; else line "$OK" "$NAME" "$VERSION" "downloaded and checked" ""; fi
 }
 
@@ -481,13 +574,25 @@ check_agents() {
   A=$N; local i=0; while [ $i -lt $N ]; do A_ID[$i]=""; A_NAME[$i]=""; A_STATE[$i]=""; A_VER[$i]=""; A_NEW[$i]=""; A_CMD[$i]=""; A_UPDATE[$i]=""; i=$((i + 1)); done
   : >"$TMP/agents"
   # Orson looks for them itself, so this list is what the app will see.
-  apart 60 "$SOURCE/Contents/MacOS/orson-code" check </dev/null >"$TMP/agents" 2>>"$LOG" & JOB=$!
+  apart 60 "$(command_in "$SOURCE")" check </dev/null >"$TMP/agents" 2>>"$LOG" & JOB=$!
   watch_rows $JOB "$TMP/agents" take_agents; JOB=""
+}
+# Ubuntu has a rule for bubblewrap, but doesn't turn it on. It lets it make a sandbox, and nothing in one gets more rights.
+has_rule() { [ -d /etc/apparmor.d ] && [ "$PACKAGES" = apt ]; }
+wrap_rule() {
+  local get=""
+  [ -f $APPARMOR_FROM ] || get="sudo apt-get update && sudo apt-get install -y apparmor-profiles && "
+  printf '%s' "${get}sudo cp $APPARMOR_FROM $APPARMOR_TO && sudo apparmor_parser -r $APPARMOR_TO"
 }
 offer() {
   local i ready=0 to
   pick_start
   [ -z "$MISSING_TOOLS" ] || pick_add tools xcode "Install Command Line Tools" "Orson needs these" "xcode-select --install" 1
+  if [ -n "$NEEDS" ] && [ -n "$PACKAGES" ]; then
+    i=""; for to in $NEEDS; do i="$i $(package "$to")"; done
+    pick_add system shown "Install what $NAME needs" "${i# }" "$GET$i" 1
+  fi
+  if [ -n "$BLOCKED" ] && has_rule; then pick_add wrap shown "Let bubblewrap keep agents in" "with a rule Ubuntu has for it" "$(wrap_rule)" 1; fi
   i=0; while [ $i -lt $A ]; do
     [ "${A_STATE[$i]}" != ready ] || [ "${A_ID[$i]}" = vm ] || [ "${A_ID[$i]}" = local ] || ready=$((ready + 1))
     if [ -n "${A_UPDATE[$i]}" ]; then pick_add "${A_ID[$i]}" quiet "Update ${A_NAME[$i]}" "${A_VER[$i]} $TO ${A_NEW[$i]}" "${A_UPDATE[$i]}" 1
@@ -503,14 +608,15 @@ offer() {
   i=0; while [ $i -lt $A ]; do
     case "${A_STATE[$i]}${A_CMD[$i]:+-}" in
       missing-) case "${A_ID[$i]}" in local) to="Install Ollama" ;; vm) to="Install Apple container" ;; *) to="Install ${A_NAME[$i]}" ;; esac
-        case "${A_ID[$i]}" in local) i2="free models that stay on this Mac" ;; vm) i2="for testing away from this Mac" ;; *) i2="needs an account" ;; esac
+        case "${A_ID[$i]}" in local) i2="free models that stay on $THIS" ;; vm) i2="for testing away from $THIS" ;; *) i2="needs an account" ;; esac
         [ "${A_ID[$i]}" != opencode ] || i2="has free models"
         pick_add "${A_ID[$i]}" quiet "$to" "$i2" "${A_CMD[$i]}" 0 ;;
-      off-) pick_add "${A_ID[$i]}" quiet "Start throwaway VMs" "for testing away from this Mac" "${A_CMD[$i]}" 0 ;;
+      off-) pick_add "${A_ID[$i]}" quiet "Start throwaway VMs" "for testing away from $THIS" "${A_CMD[$i]}" 0 ;;
     esac
     i=$((i + 1))
   done
   [ "$GH" != missing ] || [ -z "$BREW" ] || pick_add brew-gh quiet "Install GitHub CLI" "for opening pull requests" "$BREW install gh" 0
+  [ "$GH" != missing ] || [ -z "$PACKAGES" ] || pick_add gh-package shown "Install GitHub CLI" "for opening pull requests" "$GET $(package gh)" 0
   [ $P -gt 0 ] || return 0
   title "What should be set up?"
   if [ $ready = 0 ]; then quiet "Orson needs at least one agent. Local models count too."; else quiet "All of this is optional. Agents can be set up from inside $NAME as well."; fi
@@ -533,28 +639,53 @@ put_app() {
   fi
   # First next to where it goes, so the swap itself takes no time.
   here="$dir/.orson-code-new.$$"
-  ditto "$SOURCE" "$here" 2>>"$LOG" & turn $! "Installing" || { rm -rf "$here"; fail "The app couldn${APOS}t be copied to $dir." "See $LOG"; }
+  if [ $OS = mac ]; then ditto "$SOURCE" "$here" 2>>"$LOG"; else cp -R "$SOURCE" "$here" 2>>"$LOG"; fi & turn $! "Installing" || { rm -rf "$here"; fail "The app couldn${APOS}t be copied to $dir." "See $LOG"; }
   if [ -n "$HERE" ]; then
     OLD="$dir/.orson-code-old.$$"
     if ! mv "$APP" "$OLD" 2>>"$LOG"; then
       OLD=""; rm -rf "$here"
+      [ $OS = mac ] || fail "The version that${APOS}s there couldn${APOS}t be replaced." "See $LOG"
       fail "macOS didn${APOS}t let your terminal replace the app." "Allow it in System Settings, under Privacy & Security, App Management." "Then run this again."
     fi
   fi
   if ! mv "$here" "$APP" 2>>"$LOG"; then rm -rf "$here"; fail "The app couldn${APOS}t be put in $dir."; fi
   if [ -n "${OLD:-}" ]; then rm -rf "$OLD"; OLD=""; fi
+  [ $OS = mac ] || put_in_menu
   tilde "$APP"; line "$OK" "$NAME" "$VERSION" "in $CUT" ""
+}
+# So a Linux desktop lists it with the other programs.
+put_in_menu() {
+  local data="${XDG_DATA_HOME:-$HOME/.local/share}" size path
+  for size in 32x32 128x128 256x256; do
+    mkdir -p "$data/icons/hicolor/$size/apps" && cp "$APP/icons/$size.png" "$data/icons/hicolor/$size/apps/orson-code.png"
+  done 2>>"$LOG"
+  # A path in this kind of file goes between quotes, with a few characters marked twice.
+  path=$(printf '%s' "$APP/orson-code" | sed 's/["`$\\]/\\\\&/g; s/%/%%/g')
+  { mkdir -p "$data/applications" && cat >"$data/applications/orson-code.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$NAME
+Comment=Every coding agent in one place
+Exec="$path"
+Icon=orson-code
+Terminal=false
+Categories=Development;
+StartupWMClass=orson-code
+EOF
+  } 2>>"$LOG" || quiet "It couldn${APOS}t be added to the menu. To open it, run $APP/orson-code"
+  ! command -v update-desktop-database >/dev/null 2>&1 || update-desktop-database -q "$data/applications" 2>>"$LOG"
 }
 # The `orson` command is in the app, so a link is enough and updates come along by themselves.
 put_command() {
-  local from="$APP/Contents/MacOS/orson" bin="$HOME/.local/bin" to now="" other
+  local from bin="$HOME/.local/bin" to now="" other
+  from=$(command_in "$APP")
   [ -x "$from" ] || return 0
   to="$bin/orson"; COMMAND=1
   [ ! -L "$to" ] || now=$(readlink "$to")
   if [ "$now" != "$from" ]; then
     [ -n "$FRESH" ] || [ $P -gt 0 ] || title "Setting up"
     # Only a link into an Orson app is ours to replace.
-    case "$now" in */"$NAME.app/Contents/MacOS/orson") ;; *) if [ -e "$to" ] || [ -L "$to" ]; then COMMAND=""; line "$NONE" "orson" "for the terminal" "~/.local/bin/orson is taken" ""; return 0; fi ;; esac
+    case "$now" in */"$NAME.app/Contents/MacOS/orson"|*/orson-code/orson) ;; *) if [ -e "$to" ] || [ -L "$to" ]; then COMMAND=""; line "$NONE" "orson" "for the terminal" "~/.local/bin/orson is taken" ""; return 0; fi ;; esac
     if ! { mkdir -p "$bin" && ln -sfn "$from" "$to"; } 2>>"$LOG"; then COMMAND=""; FAILED=1; line "$BAD" "orson" "for the terminal" "couldn${APOS}t be put in ~/.local/bin" ""; return 0; fi
   fi
   line "$OK" "orson" "for the terminal" "in ~/.local/bin" ""
@@ -571,7 +702,7 @@ add_path() {
   case "${SHELL##*/}" in
     zsh) file="${ZDOTDIR:-$HOME}/.zshrc" ;;
     # A login shell only reads the first of these there is, and Terminal opens login shells.
-    bash) for file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$HOME/.bash_profile"; do [ ! -e "$file" ] || break; done ;;
+    bash) if [ $OS = linux ]; then file="$HOME/.bashrc"; else for file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$HOME/.bash_profile"; do [ ! -e "$file" ] || break; done; fi ;;
     fish) file="${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/orson.fish"; words="fish_add_path --append \$HOME/.local/bin" ;;
   esac
   COMMAND=later
@@ -587,14 +718,21 @@ add_path() {
   COMMAND=""
   quiet "To use orson in your terminal, add ~/.local/bin to your PATH${file:+. In ${file##*/}: $words}"
 }
-running() { pgrep -f "^$(printf '%s' "$APP" | sed 's/[][\\.*^$()+?{}|]/\\&/g')/Contents/MacOS/orson-code" >/dev/null 2>&1; }
+running() {
+  local at="$APP/orson-code"
+  [ $OS != mac ] || at="$APP/Contents/MacOS/orson-code"
+  pgrep -f "^$(printf '%s' "$at" | sed 's/[][\\.*^$()+?{}|]/\\&/g')" >/dev/null 2>&1
+}
 tilde() { local d=${1%/*}; case "$d" in "$HOME"/*) CUT="~${d#"$HOME"}" ;; "$HOME") CUT="~" ;; /Applications) CUT="Applications" ;; *) CUT=$d ;; esac; }
 
 # Out of sight and without a terminal of its own, so nothing can ask questions behind the spinner.
 quietly() { # command, words
   local status
   : >"$TMP/out"
-  if command -v perl >/dev/null 2>&1; then
+  if command -v setsid >/dev/null 2>&1; then
+    # In the background it doesn't split off, so its number is that of the group as well.
+    setsid /bin/bash -c "$1" </dev/null >"$TMP/out" 2>&1 & JOB=$!; JOB_GROUP=$JOB
+  elif command -v perl >/dev/null 2>&1; then
     perl -MPOSIX=setsid -e 'setsid(); exec @ARGV or exit 127' /bin/bash -c "$1" </dev/null >"$TMP/out" 2>&1 & JOB=$!; JOB_GROUP=$JOB
   else /bin/bash -c "$1" </dev/null >"$TMP/out" 2>&1 & JOB=$!; fi
   turn $JOB "$2"; status=$?
@@ -614,11 +752,12 @@ last_words() { tr '\r' '\n' <"$TMP/out" | sed -E $'s/\033\\[[0-9;?]*[A-Za-z]//g'
 # How one of them is now, going by Orson.
 look_again() { # id, words
   STATE=""; NOW=""; NOTE=""; SIGN=""
-  apart 45 "$APP/Contents/MacOS/orson-code" check "$1" </dev/null >"$TMP/again" 2>>"$LOG" & JOB=$!
+  apart 45 "$(command_in "$APP")" check "$1" </dev/null >"$TMP/again" 2>>"$LOG" & JOB=$!
   turn $JOB "$2"; JOB=""
   IFS=$US read -r _ _ STATE NOW _ NOTE SIGN _ <"$TMP/again"
 }
 DONE_ANY=""
+wrapped() { if can_wrap; then BLOCKED=""; line "$OK" "bubblewrap" "" "can keep agents in" ""; else line "$BAD" "bubblewrap" "" "is still blocked" ""; FAILED=1; fi; }
 set_up() { # index
   local id=${P_ID[$1]} kind=${P_KIND[$1]} name=${P_NAME[$1]} cmd=${P_CMD[$1]} who l
   who=${name#Update }; who=${who#Install }; who=${who#Start }; who=${who#Sign in to }
@@ -643,6 +782,21 @@ set_up() { # index
   fi
   case "$id" in
     brew-*) line "$OK" "$who" "" "done" ""; return ;;
+    gh-package) if command -v gh >/dev/null 2>&1; then line "$OK" "GitHub CLI" "" "done" ""; else line "$BAD" "GitHub CLI" "" "still isn${APOS}t there" ""; FAILED=1; fi; return ;;
+    system)
+      l=""
+      for who in $NEEDS; do case $who in webkit) has_library libwebkit2gtk-4.1.so.0 || l="$l WebKitGTK" ;; *) command -v $who >/dev/null 2>&1 || l="$l $who" ;; esac; done
+      if [ -n "$l" ]; then line "$BAD" "Packages" "" "still missing:$l" ""; FAILED=1; else line "$OK" "Packages" "" "installed" ""; NEEDS=""; fi
+      # Now that bubblewrap is there, it may turn out that it isn't allowed to work.
+      if [ -z "$BLOCKED" ] && command -v bwrap >/dev/null 2>&1 && ! can_wrap; then
+        BLOCKED=1
+        if has_rule; then
+          l=$(wrap_rule); quiet "This system doesn${APOS}t let bubblewrap keep anything in yet. Ubuntu has a rule for it that isn${APOS}t turned on. This does that: $l"
+          if yes_no "Turn it on?" Yes No; then openly "$l"; wrapped; fi
+        fi
+      fi
+      return ;;
+    wrap) wrapped; return ;;
     gh) if gh auth token >/dev/null 2>&1; then line "$OK" "GitHub" "" "signed in" ""; else line "$OUT" "GitHub" "" "not signed in" ""; fi; return ;;
   esac
   look_again "$id" "Checking $who"
@@ -672,12 +826,18 @@ finish() {
   case "${COMMAND:-}" in 1) say "${G}In a terminal, type$R orson ${G}in any project.$R" ;; later) say "${G}In a new terminal, type$R orson ${G}in any project.$R" ;; esac
   say "${G}Run this again any time to update.$R"
   gap
-  if running; then return; fi
-  if yes_no "Open $NAME now?" Yes Later; then open "$APP" && say "${G}Opening $NAME$DOTS$R"; gap; fi
+  if [ -z "$DESKTOP" ] || running; then return; fi
+  if [ $OS = linux ] && ldd "$APP/orson-code" 2>/dev/null | grep -q 'not found'; then return; fi
+  if yes_no "Open $NAME now?" Yes Later; then
+    if [ $OS = mac ]; then open "$APP"; else setsid "$APP/orson-code" >/dev/null 2>&1 </dev/null & fi
+    say "${G}Opening $NAME$DOTS$R"; gap
+  fi
 }
 
 main() {
-  YES=""; CHECK=""; DIR=""; FORCE=""; FROM=${ORSON_FROM:-$SITE}; FAILED=""; VERSION=""; HERE=""; FRESH=""; SOURCE=""; APP=""
+  YES=""; CHECK=""; DIR=""; FORCE=""; FROM=${ORSON_FROM:-$FILES}; DESKTOP=""; FAILED=""; VERSION=""; HERE=""; FRESH=""; SOURCE=""; APP=""
+  which_computer
+  [ $OS != windows ] || over_to_windows "$@"
   while [ $# -gt 0 ]; do
     case "$1" in
       --check) CHECK=1 ;; --yes|-y) YES=1 ;; --force) FORCE=1 ;; --help|-h) usage; exit 0 ;;
@@ -695,13 +855,13 @@ main() {
   trap clean_up EXIT; trap stopped INT TERM HUP
   [ "$(id -u)" != 0 ] || fail "Please run this without sudo." "It installs for you, not for the whole computer, and asks if it ever needs more."
   TMP=$(mktemp -d "${TMPDIR:-/tmp}/orson-install.XXXXXX") || fail "There${APOS}s no room for temporary files."
-  if [ -n "$CHECK" ]; then LOG="$TMP/log"; else LOG="$HOME/Library/Logs/$NAME/install.log"; mkdir -p "${LOG%/*}" 2>/dev/null && : >"$LOG" 2>/dev/null || LOG="$TMP/log"; fi
+  if [ -n "$CHECK" ]; then LOG="$TMP/log"; else if [ $OS = mac ]; then LOG="$HOME/Library/Logs/$NAME/install.log"; else LOG="${XDG_STATE_HOME:-$HOME/.local/state}/orson-code/install.log"; fi; mkdir -p "${LOG%/*}" 2>/dev/null && : >"$LOG" 2>/dev/null || LOG="$TMP/log"; fi
   USER_PATH=$PATH
   # Where makers' installers tend to put things. New ones aren't in this terminal's PATH yet.
   export PATH="$PATH:$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.grok/bin" NONINTERACTIVE=1 CODEX_NON_INTERACTIVE=1 HOMEBREW_NO_ENV_HINTS=1
 
   banner
-  check_mac
+  if [ $OS = linux ]; then check_linux; else check_mac; fi
   check_packages
   fetch
   check_agents
@@ -712,8 +872,13 @@ main() {
   if [ -n "$FRESH" ] || [ $P -gt 0 ]; then title "Setting up"; fi
   put_app
   put_command
-  local i=0
+  local i=0 n
   while [ $i -lt $P ]; do if [ "${P_ON[$i]}" = 1 ]; then DONE_ANY=1; set_up $i; fi; i=$((i + 1)); done
+  if [ -n "$NEEDS" ]; then
+    n=""; for i in $NEEDS; do n="$n $(package "$i")"; done
+    if [ -n "$PACKAGES" ]; then quiet "$NAME needs a few packages. To install them: $GET$n"; else quiet "$NAME needs WebKitGTK 4.1, bubblewrap and Git. Your Linux has them as packages."; fi
+  fi
+  [ -z "$BLOCKED" ] || quiet "This system blocks bubblewrap, so Orson can${APOS}t keep agents in their folder yet.$(! has_rule || printf ' To allow it: %s' "$(wrap_rule)")"
   if [ -z "$ASK" ] && [ -n "$MISSING_TOOLS" ]; then quiet "Orson needs Apple${APOS}s Command Line Tools. To install them: xcode-select --install"; fi
   finish
 }

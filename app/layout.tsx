@@ -8,7 +8,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", preload: false });
 
 const title = "Orson Code: your coding agents, working together";
-const description = "A Mac app and a terminal command for the coding agents you already use. Give Claude Code, Codex, Antigravity and others one job, and get one tested result.";
+const description = "An app and a terminal command for the coding agents you already use, on macOS, Linux and Windows. Give Claude Code, Codex, Antigravity and others one job, and get one tested result.";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE), title: { default: title, template: "%s · Orson Code" }, description, applicationName: "Orson Code",
   openGraph: { type: "website", url: "/", siteName: "Orson Code", title, description }, twitter: { card: "summary_large_image" },

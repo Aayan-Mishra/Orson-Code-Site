@@ -14,7 +14,7 @@ export const send = (t: Thread) => { t.updatedAt = Date.now(); threads.set(t.id,
 const say = (e: Event) => { events.set(e.threadId, [...(events.get(e.threadId) ?? []), e]); push({ type: "event", event: e }); };
 let running = 0;
 /** The finished thread is there at once. What comes after it takes its time again. */
-let hurry = still || scene === "window";
+let hurry = still || scene === "window" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise<void>((r) => hurry ? r() : void setTimeout(r, ms));
 /** Text arrives a few words at a time. */
 async function write(id: string, text: string, run: number, ms = 26) {

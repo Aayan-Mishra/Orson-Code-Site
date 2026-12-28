@@ -14,7 +14,7 @@ export const NAMES: Record<string, string> = { claude: "Claude Code", codex: "Co
 const agent = (id: string, version: string | null, models: string[]): AgentInfo => ({ id, name: NAMES[id]!, ready: true, reason: null, version, models, fix: null });
 export const machine: Machine = {
   agents: [agent("claude", "2.1.358", ["opus", "sonnet", "haiku"]), agent("codex", "0.180.0", ["gpt-5.5", "gpt-5.5-mini"]), agent("antigravity", "1.6.4", ["gemini-3.5-pro"]), agent("grok", "1.0.116", ["default"]), agent("muse", "1.5.5", ["default"]), agent("opencode", "2.6.0", ["big-pickle"]), agent("devin", "3000.18.13", ["default"]), agent("local", null, ["bonsai-2:9b"])],
-  vm: { ready: true, isVm: true, name: "Apple container", reason: null, fix: null }, sandbox: { ready: true, reason: null },
+  vm: { ready: true, isVm: true, name: "Apple container", reason: null, fix: null }, sandbox: { ready: true, reason: null, limits: null },
   local: { ollama: "running", memory: 32e9, models: [{ id: "bonsai-2:9b", server: "ollama", bytes: 3.2e9, fits: true }], catalog: [] },
 };
 const pick = (task: Picked["task"], m: Member, why: string): Picked => ({ task, agent: m.agent, agentName: NAMES[m.agent]!, model: m.model, why, rule: false });
