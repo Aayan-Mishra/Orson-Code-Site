@@ -11,7 +11,7 @@ const nothing = async () => {};
 export const pages = { open: nothing, place: nothing, go: nothing, now: async () => null, close: nothing };
 export const ready = () => parent.postMessage({ orson: "ready" }, location.origin);
 export const subscribe = async (on: (p: Push) => void) => listen((p) => on(structuredClone(p)));
-export const onMenu = () => {}, onFull = () => {};
+export const onMenu = () => {}, onFull = () => {}, onThread = () => {};
 export const pickFolder = async () => { throw new Error("A web page can’t open your folders. The app can."); };
 export const openLicenses = async () => { throw new Error("Only the app has these."); };
 export async function openUrl(url: string) { if (/^https?:\/\/(?!localhost)/.test(url)) window.open(url, "_blank", "noopener"); }

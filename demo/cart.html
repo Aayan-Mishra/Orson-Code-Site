@@ -13,8 +13,9 @@
     </style>
   </head>
   <body>
-    <header><b>Harbor</b><span>Shop</span><span>Cart (3)</span></header>
-    <main>
+    <header><b>Harbor</b><span>Shop</span><span id="n">Cart (0)</span></header>
+    <main id="lost"><h1>Your cart</h1><p>There’s nothing in it.</p></main>
+    <main id="kept" hidden>
       <h1>Your cart</h1><p>Saved for 30 days, wherever you sign in.</p>
       <ul>
         <li><svg viewBox="0 0 62 62"><path fill="#d9e3dc" d="M0 0h62v62H0z"/><path d="M19 22h20v17a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7z" fill="#24473a"/><path d="M39 26h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#24473a" stroke-width="3"/></svg><div><b>Enamel mug</b><br /><span>Pine green, 2</span></div><b>$36</b></li>
@@ -22,5 +23,11 @@
       </ul>
       <div class="sum"><span>Total</span><span>$94</span></div><button type="button">Check out</button>
     </main>
+    <script>
+      // Shows the cart people lost, until the sample job has fixed that.
+      const app = parent.document.documentElement;
+      const show = () => { const kept = app.dataset.cart === "kept"; document.getElementById("kept").hidden = !kept; document.getElementById("lost").hidden = kept; document.getElementById("n").textContent = kept ? "Cart (3)" : "Cart (0)"; };
+      new MutationObserver(show).observe(app, { attributeFilter: ["data-cart"] }); show();
+    </script>
   </body>
 </html>

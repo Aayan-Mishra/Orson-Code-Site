@@ -1,4 +1,5 @@
 // Answers the interface and tells it what happens, the way the engine does. Nothing leaves this page.
+import { setTab } from "../../ui/src/store.ts";
 import type { Event, GitTree, Member, Message, Part, Push, Ref, Segment, Settings, Thread } from "../../ui/src/types.ts";
 import { scene, SPEED, still } from "./before.ts";
 import { ago, CART, cartDiffs, check, ev, filesOf, M, machine, NAMES, others, picks, projects, RETRY, retryDiff, seg, standings, thread, turn, WHOLE } from "./data.ts";
@@ -8,10 +9,12 @@ export const listen = (on: (p: Push) => void) => { tell = on; };
 export const push = (p: Push) => tell(p);
 const threads = new Map<string, Thread>(), events = new Map<string, Event[]>(), diffs = new Map<string, string>();
 const read = (k: string) => JSON.parse(localStorage.getItem(`orson.${k}`) ?? "null");
-let settings: Settings = { theme: read("theme"), look: read("look"), wrap: false, agent: null, auto: {}, access: "write", atOnce: null, tellDone: true, tellStuck: true };
+let settings: Settings = { theme: read("theme"), look: read("look"), wrap: false, agent: null, auto: {}, access: "write", atOnce: null, tellDone: true, tellStuck: true, apps: false, appRules: {}, pace: "even" };
 
 export const send = (t: Thread) => { t.updatedAt = Date.now(); threads.set(t.id, t); push({ type: "thread", thread: t }); };
 const say = (e: Event) => { events.set(e.threadId, [...(events.get(e.threadId) ?? []), e]); push({ type: "event", event: e }); };
+/** The page in the browser panel looks at this. */
+const keepCart = () => { document.documentElement.dataset.cart = "kept"; };
 let running = 0;
 /** The finished thread is there at once. What comes after it takes its time again. */
 let hurry = still || scene === "window" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,6 +50,8 @@ function team(id: string, prompt: string) {
       return p;
     }) as [Thread, Thread, Thread], [a, b, c] = kids;
     next(t, "team"); t.status = "team"; kids.forEach(send);
+    // The shop runs from the start, and its cart changes when the part that shows it is in.
+    setTab(id, { url: "http://localhost:3000/cart" });
     x.parts = kids.map((p): Part => ({ id: p.id, job: p.title, needs: [], state: "working", error: null, handled: 0, clashes: 0, clashing: [] })); send(t);
     const peer = (from: Thread | null, to: Thread, text: string) => say(ev(id, "peer", `${from?.agentName ?? NAMES.claude} to ${to.agentName}`, text));
     const test = (p: Thread, attempt = 1) => { p.files = filesOf(diffs.get(p.id)!); next(p, "check", null, attempt); p.status = "checking"; send(p); };
@@ -63,7 +68,7 @@ function team(id: string, prompt: string) {
     await go(900); peer(c, a, "What does `openCart` give me when a cart is too old?");
     await go(1100); peer(a, c, "An empty list, so your empty page covers it.");
     await go(700); test(b); say(ev(c.id, "tool", "Write · app/cart/empty.tsx"));
-    await go(900); test(c); await go(700); land(b, 1); await go(500); back(c); await go(1500); say(ev(c.id, "tool", "Edit · app/cart/empty.tsx")); test(c, 2); await go(1200); land(c, 2);
+    await go(900); test(c); await go(700); land(b, 1); await go(500); back(c); await go(1500); say(ev(c.id, "tool", "Edit · app/cart/empty.tsx")); test(c, 2); await go(1200); land(c, 2); keepCart();
     await go(500); next(t, "check"); t.status = "checking"; send(t);
     await go(1700); say(ev(id, "check", "npm test", "58 passed", true)); close(x.segments, true);
     t.status = "working"; await write(id, "Carts now last 30 days and follow people to every device they sign in to.\n\n- **Server:** a cart belongs to an account, not a browser\n- **Sign-in:** what someone picked before signing in is kept too\n- **Page:** it shows the saved cart, or a friendly empty page", run, 34);
@@ -126,6 +131,7 @@ const answers: Record<string, (a: Args) => unknown> = {
   events: (a) => events.get(a.thread) ?? [], diff: (a) => diffs.get(a.thread) ?? "", standings: (a) => a.project === "p1" ? standings : [], picks: () => picks,
   files: () => ["src/carts/store.ts", "src/carts/routes.ts", "src/session/sign-in.ts", "src/payments/create.ts", "src/payments/retry.ts", "app/cart/page.tsx", "test/retry.test.ts", "package.json"],
   tree: () => tree, show: (a) => { const c = tree.commits.find((x) => x.id === a.commit), t = [...threads.values()].find((x) => x.commit && c?.refs.some((r) => r.name === x.branch)); return { message: c?.subject ?? "", diff: c?.id === tree.commits[1]!.id ? retryDiff : t ? diffs.get(t.id) ?? "" : "", big: false }; },
+  desk: () => ({ able: { possible: true, press: true, see: true } }),
   checkout: () => ({ branch: "main", dirty: false, remote: false }), sites: () => ({ running: [{ port: 3000, program: "node", folder: "harbor-shop", own: true }], start: "npm run dev", on: true }),
   newThread: (a) => begin(a), send: (a) => {
     const t = get(a.thread), m = a.message, now = Date.now(), n = t.turns.length + 1;
@@ -134,25 +140,29 @@ const answers: Record<string, (a: Args) => unknown> = {
   },
   stop: (a) => { running++; for (const t of threads.values()) if (t.status !== "idle" && (t.id === a.thread || t.partOf === a.thread)) { const x = t.turns.at(-1)!; x.parts.forEach((p) => { if (p.state === "working") p.state = "stopped"; }); Object.assign(x, { endedAt: Date.now(), outcome: "stopped", segments: close(x.segments) }); t.status = "idle"; send(t); } return []; },
   apply: (a) => { const t = get(a.thread); t.applied = t.commit; send(t); }, undo: (a) => { const t = get(a.thread), x = t.turns.at(-1); if (x) x.undone = true; t.files = []; diffs.set(t.id, ""); t.commit = "undone"; send(t); },
+  seen: (a) => { const t = get(a.thread); t.seenAt = Date.now(); push({ type: "thread", thread: t }); },
   rename: (a) => { const t = get(a.thread); t.title = a.title; send(t); }, archive: (a) => { const t = get(a.thread); t.archived = a.archived; send(t); }, delete: (a) => { threads.delete(a.thread); push({ type: "threadDeleted", id: a.thread }); },
   changeSettings: (a) => { settings = a.settings; push({ type: "settings", settings }); }, unqueue: (a) => { const t = get(a.thread); t.queue = []; send(t); },
   commit: () => only("There’s no Git here."), push: () => only("There’s no Git here."), setUp: () => only("A web page can’t install anything."), pullModel: () => only("A web page can’t download models."), saveAgent: () => only("A web page can’t run agents."), addProject: () => only("A web page can’t open your folders."), serve: () => only("There’s no project here."),
-  termOpen: (a) => { void shell(a.id); }, termWrite: () => null,
+  termOpen: (a) => { void shell(a.id, threads.get(a.thread)); }, termWrite: () => null,
 };
 export async function answer(method: string, args: Args) { return (await answers[method]?.(args)) ?? null; }
 
 /** What the terminal beside a thread shows. */
-async function shell(id: string) {
+async function shell(id: string, t?: Thread) {
   const out = (data: string) => push({ type: "term", id, data }), at = "\x1b[90mharbor-shop\x1b[0m $ ";
   await wait(250); out(at);
   const type = async (s: string) => { await wait(500); for (const c of s) { out(c); await wait(34); } await wait(250); out("\r\n"); };
-  await type("git status --short"); out("\x1b[32mA\x1b[0m  app/cart/empty.tsx\r\n\x1b[32mM\x1b[0m  app/cart/page.tsx\r\n\x1b[32mM\x1b[0m  src/carts/routes.ts\r\n\x1b[32mM\x1b[0m  src/carts/store.ts\r\n\x1b[32mM\x1b[0m  src/session/sign-in.ts\r\n" + at);
+  const files = [...(t?.files ?? [])].sort((a, b) => a.path < b.path ? -1 : 1);
+  await type("git status --short"); out(files.map((f) => `\x1b[32m${f.status}\x1b[0m  ${f.path}\r\n`).join("") + at);
+  // The rest is what the shop's tests print.
+  if (id && t && !t.id.startsWith("t-team")) return;
   await type("npm test"); await wait(700);
   for (const [f, n] of [["carts/store", 14], ["carts/routes", 9], ["session/sign-in", 17], ["cart/page", 18]]) { out(` \x1b[32m✓\x1b[0m test/${f}.test.ts \x1b[90m(${n} tests)\x1b[0m\r\n`); await wait(220); }
   out(`\r\n \x1b[90mTests\x1b[0m  \x1b[32m58 passed\x1b[0m\r\n\r\n${at}`);
 }
 
-for (const t of others()) threads.set(t.id, t);
+for (const { t, events: e, diff } of others()) { threads.set(t.id, t); events.set(t.id, e); diffs.set(t.id, diff); }
 /** Puts a thread there with all of its work already done. */
 export const start = (what: "team" | "retry") => what === "team" ? team("t-team", CART) : retry("t-retry", RETRY);
 export const stopAll = () => { running++; };

@@ -16,5 +16,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" className={`dark ${inter.variable}`}><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning className={`dark ${inter.variable}`}><body>{children}</body></html>;
 }

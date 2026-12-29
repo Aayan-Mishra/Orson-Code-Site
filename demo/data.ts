@@ -135,11 +135,81 @@ export const cartDiffs = {
 };
 export const WHOLE = { a: "Save carts on the server", b: "Bring the cart back on sign-in", c: "Show the saved cart on the page" };
 
-export const others = () => [
-  thread("t-1", "p1", "Speed up the orders page", M.codex, NAMES.codex!, ago(52), { seenAt: 0 }),
-  thread("t-2", "p1", "How does sign-in work?", M.antigravity, NAMES.antigravity!, ago(130)),
-  thread("t-3", "p1", "Tidy up the invoice emails", M.opencode, NAMES.opencode!, ago(300)),
-  thread("t-4", "p2", "Dark colors for the map", M.claude, NAMES.claude!, ago(410)),
-  thread("t-5", "p2", "Import tracks from a watch", M.grok, NAMES.grok!, ago(1500)),
-  thread("t-6", "p2", "Name every trail marker", M.local, NAMES.local!, ago(1700)),
+/** Work from earlier today and before, with what was asked, what was done and what came of it. */
+interface Past { t: Thread; events: Event[]; diff: string }
+function past(id: string, projectId: string, title: string, m: Member, at: number, took: number, tokens: number, ask: string, steps: string[], tests: string | null, answer: string, diff = "", x: Partial<Thread> = {}): Past {
+  const from = at - took * 60_000, files = filesOf(diff), name = NAMES[m.agent]!, work = at - (tests ? 40_000 : 0), when = (k: number) => from + ((work - from) * (k + 1)) / (steps.length + 1);
+  const segments = [seg("work", from, work, true), ...(tests ? [seg("check", work, at, true)] : [])];
+  const t = thread(id, projectId, title, m, name, at, { files, commit: files.length ? "b" : null, createdAt: from, ...(tests ? {} : { check: { ...check, cmd: "" } }), ...x });
+  t.turns = [turn(ask, m, name, from, at, { files, segments, tokens, passed: tests ? true : null })];
+  return { t, diff, events: [ev(id, "user", null, ask, null, from), ...steps.map((s, k) => ev(id, "tool", s, "", null, when(k))), ...(tests ? [ev(id, "check", "npm test", tests, true, at)] : []), ev(id, "text", null, answer, null, at)] };
+}
+export const others = (): Past[] => [
+  past("t-1", "p1", "Speed up the orders page", M.codex, ago(52), 6.4, 48_900, "The orders page takes four seconds to open. Make it quick.", ["Read · src/orders/list.ts", "Search · orderItems", "Read · app/orders/page.tsx", "Edit · src/orders/list.ts", "Write · test/orders.test.ts"], "47 passed",
+    "The page asked the database for each order’s items one at a time, so 50 orders took 51 trips. It now gets them all in one go, 20 orders at a time.\n\nI added a test that counts the trips, so this can’t creep back in.",
+    hunk("src/orders/list.ts", 4, "", ` export async function listOrders(user: string, page = 0) {
+-  const orders = await db.orders.findAll({ user });
+-  for (const order of orders) {
+-    order.items = await db.orderItems.findAll({ order: order.id });
+-  }
+-  return orders;
++  return db.orders.findAll({
++    where: { user },
++    with: { items: true },
++    orderBy: "createdAt desc",
++    limit: 20,
++    offset: page * 20,
++  });
+ }`) + added("test/orders.test.ts", `test("opens the orders page in one trip to the database", async () => {
+  await makeOrders(50);
+  const trips = await countQueries(() => listOrders("ada"));
+  expect(trips).toBe(1);
+});`), { seenAt: 0 }),
+  past("t-2", "p1", "How does sign-in work?", M.antigravity, ago(130), 1.2, 12_400, "How does sign-in work here?", ["Read · src/session/sign-in.ts", "Read · src/session/cookie.ts", "Search · signedIn"], null,
+    "1. `signIn` in `src/session/sign-in.ts` checks the password and puts the person’s id in the session.\n2. The session is a signed cookie that lasts two weeks, set in `src/session/cookie.ts`.\n3. Routes that need an account use `signedIn`, which sends everyone else to the sign-in page.\n\nThere’s no limit on wrong passwords yet. That would be the first thing I’d add."),
+  past("t-3", "p1", "Tidy up the invoice emails", M.opencode, ago(300), 4.1, 26_700, "The invoice emails look broken in Gmail. Tidy them up and put the total first.", ["Read · src/emails/invoice.tsx", "Edit · src/emails/invoice.tsx"], "41 passed",
+    "Gmail drops the kind of layout these used, so everything ran together. They’re built from a plain table now, with the total at the top and the items under it.",
+    hunk("src/emails/invoice.tsx", 9, "export function Invoice({ order }: Props) {", `   return (
+-    <div style={{ display: "grid", gap: 16 }}>
+-      {order.items.map((i) => <Line key={i.id} item={i} />)}
+-      <p>Total: {money(order.total)}</p>
+-    </div>
++    <table width="100%" cellPadding={0}>
++      <tbody>
++        <tr><td style={total}>{money(order.total)}</td></tr>
++        {order.items.map((i) => <Line key={i.id} item={i} />)}
++      </tbody>
++    </table>
+   );
+ }`)),
+  past("t-4", "p2", "Dark colors for the map", M.claude, ago(410), 5.3, 31_200, "Give the map dark colors at night.", ["Read · src/map/style.ts", "Edit · src/map/style.ts", "Edit · src/map/view.tsx"], "26 passed",
+    "The map now follows the phone’s dark mode. Trails got a brighter orange, because the old one was hard to see on a dark hillside.",
+    hunk("src/map/style.ts", 1, "", ` export const day = { land: "#eef0e6", water: "#a9cbe0", trail: "#c2521c" };
++export const night = { land: "#161a17", water: "#1d3542", trail: "#ff9a5c" };`) + hunk("src/map/view.tsx", 12, "export function MapView({ trail }: Props) {", `-  return <Map colors={day} trail={trail} />;
++  const dark = useColorScheme() === "dark";
++  return <Map colors={dark ? night : day} trail={trail} />;
+ }`)),
+  past("t-5", "p2", "Import tracks from a watch", M.grok, ago(1500), 9.6, 64_100, "Let people import GPX files from their watch.", ["Read · src/tracks/save.ts", "Write · src/tracks/gpx.ts", "Write · test/gpx.test.ts"], "24 passed",
+    "You can import GPX files now. Points without a time are kept, and a file with no track in it gets a clear message instead of an empty hike.",
+    added("src/tracks/gpx.ts", `import { parse } from "../xml";
+import type { Point } from "./types";
+
+/** The points of a track, the way a watch saves them. */
+export function readGpx(text: string): Point[] {
+  const points = parse(text).all("trkpt").map((p) => ({
+    lat: Number(p.get("lat")),
+    lon: Number(p.get("lon")),
+    at: p.text("time") ? new Date(p.text("time")) : null,
+  }));
+  if (!points.length) throw new Error("There's no track in this file.");
+  return points;
+}`) + added("test/gpx.test.ts", `test("keeps points without a time", () => {
+  expect(readGpx(sample("no-times.gpx"))).toHaveLength(212);
+});`)),
+  past("t-6", "p2", "Name every trail marker", M.local, ago(1700), 2.7, 9_800, "Screen readers call every trail marker “image”. Give them names.", ["Read · src/map/marker.tsx", "Edit · src/map/marker.tsx"], "22 passed",
+    "Every marker now says what it is and how far along the trail it stands, like “Viewpoint, 3.2 km”.",
+    hunk("src/map/marker.tsx", 6, "export function Marker({ stop }: Props) {", `-  return <img src={icon(stop.kind)} />;
++  const name = \`\${label(stop.kind)}, \${km(stop.at)}\`;
++  return <img src={icon(stop.kind)} alt={name} />;
+ }`)),
 ];
