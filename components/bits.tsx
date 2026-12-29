@@ -32,7 +32,7 @@ export function Feature({ id, title, children, sky, show, who, and, flip = false
 }
 
 export function Nav() {
-  return <Bar><nav aria-label="Main" className="wrap flex h-[68px] items-center gap-8 text-[15px] text-white/80">
+  return <Bar><nav aria-label="Main" className="wrap flex h-[68px] items-center gap-5 text-[15px] text-white/80 sm:gap-8">
     <Link href="/" aria-label="Orson Code, home" className="mr-auto flex items-center gap-2.5 text-[17px]"><Mark className="size-[20px]" /><Name /></Link>
     <Links />
     <Link href="/#install" className="pill h-9! bg-white px-4! text-[14px]! text-black hover:bg-white/88">Install</Link>
@@ -43,6 +43,6 @@ export function Footer({ built = false }: { built?: boolean }) {
   return <footer className="bg-black py-14"><div className="wrap flex flex-col gap-x-16 gap-y-8 text-[14px] text-faint md:flex-row md:items-start">
     <span className="flex items-center gap-2.5 text-[16px]"><Mark className="size-[18px]" /><Name /></span>
     <p className="max-w-[58ch] md:mr-auto">Claude Code, Codex, Antigravity, Grok Build, Muse Code, OpenCode, Devin, Hermes Agent and Ollama are names and logos of their owners, who have nothing to do with Orson Code.</p>
-    <div className="flex flex-wrap gap-x-7 gap-y-3 whitespace-nowrap">{built && <BuildAgain className="hover:text-ink motion-reduce:hidden" />}<ReadInstaller className="hover:text-ink" /><Link href="/credits" className="hover:text-ink">Credits</Link></div>
+    <div className="flex flex-wrap gap-x-7 gap-y-3 whitespace-nowrap">{built && <BuildAgain className="hover:text-ink motion-reduce:hidden" />}<ReadInstaller className="hover:text-ink" /><Link href="/docs" className="hover:text-ink">Docs</Link><Link href="/credits" className="hover:text-ink">Credits</Link></div>
   </div></footer>;
 }
