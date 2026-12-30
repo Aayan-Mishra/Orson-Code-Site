@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Bar } from "@/components/bar";
 import { BuildAgain } from "@/components/build";
 import { ReadInstaller } from "@/components/copy";
-import { Links } from "@/components/links";
+import { Links, To } from "@/components/links";
 import { Sky } from "@/components/sky";
 import { by, type Agent } from "@/lib/crew";
 import type { SKIES } from "@/lib/sky";
@@ -35,7 +35,7 @@ export function Nav() {
   return <Bar><nav aria-label="Main" className="wrap flex h-[68px] items-center gap-5 text-[15px] text-white/80 sm:gap-8">
     <Link href="/" aria-label="Orson Code, home" className="mr-auto flex items-center gap-2.5 text-[17px]"><Mark className="size-[20px]" /><Name /></Link>
     <Links />
-    <Link href="/#install" className="pill h-9! bg-white px-4! text-[14px]! text-black hover:bg-white/88">Install</Link>
+    <To part="install" className="pill h-9! bg-white px-4! text-[14px]! text-black hover:bg-white/88">Install</To>
   </nav></Bar>;
 }
 

@@ -16,5 +16,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" suppressHydrationWarning className={`dark ${inter.variable}`}><body>{children}</body></html>;
+  // Next.js jumps to the footer and back when it opens a page. Unless it knows that scrolling is smooth here, that turns into a slide to the end.
+  return <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`dark ${inter.variable}`}><body>{children}</body></html>;
 }
