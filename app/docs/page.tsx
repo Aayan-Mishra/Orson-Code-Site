@@ -86,7 +86,7 @@ export default function Docs() {
           <Topic id="install">
             <P>One line installs the app and the <C>orson</C> command for your terminal.</P>
             <Copy narrow className="my-7" />
-            <P>The installer checks your computer and finds the agents you already have. It offers to install, update or sign in to the rest, and only runs what you pick. To update Orson later, run the same line again. Your threads and settings stay.</P>
+            <P>The installer checks your computer and finds the agents you already have. It offers to install, update or sign in to the rest, and only runs what you pick. Orson tells you when a new version is out. To update, run the same line again. Your threads and settings stay.</P>
             <P>You can also have a look first. This changes nothing:</P>
             <Code where="macOS and Linux">{`${SYSTEMS.mac.command} -s -- --check`}</Code>
             <Code where="Windows">{`& ([scriptblock]::Create((irm https://orson.aayanmishra.com/install.ps1))) -Check`}</Code>

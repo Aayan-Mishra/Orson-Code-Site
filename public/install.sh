@@ -216,7 +216,8 @@ apart() { if command -v setsid >/dev/null 2>&1 && command -v timeout >/dev/null 
 
 # ---- Ending
 
-TMP=""; JOB=""; JOB_GROUP=""
+# Not called TMP: Windows looks there for its folder for temporary files, and its installer gets what this one has.
+SCRATCH=""; JOB=""; JOB_GROUP=""
 clean_up() {
   local code=$?
   trap - EXIT INT TERM HUP
@@ -226,7 +227,7 @@ clean_up() {
   if [ -n "${OLD:-}" ] && [ -d "$OLD" ] && [ ! -e "$APP" ]; then mv "$OLD" "$APP" 2>/dev/null; fi
   if [ -n "$FANCY" ]; then printf '\033[0m'; show_cursor; fi
   [ -z "$TTY" ] || stty echo icanon <&3 2>/dev/null
-  case "$TMP" in */orson-install.*) rm -rf "$TMP" ;; esac
+  case "$SCRATCH" in */orson-install.*) rm -rf "$SCRATCH" ;; esac
   exit $code
 }
 stopped() { printf '\n'; say "Stopped. ${G}Run it again whenever you like.$R"; exit 130; }
@@ -463,17 +464,17 @@ check_packages() {
   local to
   title "Tools and packages"
   row_start
-  : >"$TMP/packages"
+  : >"$SCRATCH/packages"
   if [ $SYSTEM = linux ]; then
     find_packages
     row_add webkit "WebKitGTK"; row_add bwrap "bubblewrap"; row_add git "Git"; row_add gh "GitHub CLI"; row_add node "Node"
-    look_at_linux >"$TMP/packages" 2>/dev/null & JOB=$!
+    look_at_linux >"$SCRATCH/packages" 2>/dev/null & JOB=$!
   else
     find_brew
     row_add tools "Command Line Tools"; row_add git "Git"; row_add gh "GitHub CLI"; row_add node "Node"; row_add brew "Homebrew"
-    look_at_packages >"$TMP/packages" 2>/dev/null & JOB=$!
+    look_at_packages >"$SCRATCH/packages" 2>/dev/null & JOB=$!
   fi
-  watch_rows $JOB "$TMP/packages" take_packages; JOB=""
+  watch_rows $JOB "$SCRATCH/packages" take_packages; JOB=""
 }
 
 # ---- Getting Orson
@@ -518,26 +519,26 @@ fetch() {
   local k v file="" sum="" size="" pid
   title "Download"
   find_app
-  get "$FROM/latest.txt" "$TMP/latest" & turn $! "Looking for the newest version" || fail "Couldn${APOS}t reach ${FROM#https://}." "Check your connection, then run this again."
+  get "$FROM/latest.txt" "$SCRATCH/latest" & turn $! "Looking for the newest version" || fail "Couldn${APOS}t reach ${FROM#https://}." "Check your connection, then run this again."
   # Only these are read, and only in the shape they should have.
   while IFS='=' read -r k v; do
     case "$k" in version) VERSION=$v ;; "$PLATFORM") file=${v%% *}; v=${v#* }; size=${v%% *}; sum=${v#* } ;; esac
-  done <"$TMP/latest"
+  done <"$SCRATCH/latest"
   case "$VERSION" in ""|*[!0-9A-Za-z.-]*) VERSION="" ;; esac
   case "$file" in ""|*[!0-9A-Za-z._/-]*|*..*|/*) file="" ;; esac
   case "$sum" in *[!0-9a-f]*) sum="" ;; esac
   case "$size" in ""|0*|*[!0-9]*) size="" ;; esac
-  [ -z "$VERSION" ] || grep -q "^$PLATFORM=" "$TMP/latest" || fail "$NAME $VERSION isn${APOS}t there for this kind of computer yet." "It would be called $PLATFORM. Please try again later."
+  [ -z "$VERSION" ] || grep -q "^$PLATFORM=" "$SCRATCH/latest" || fail "$NAME $VERSION isn${APOS}t there for this kind of computer yet." "It would be called $PLATFORM. Please try again later."
   [ -n "$VERSION" ] && [ -n "$file" ] && [ ${#sum} = 64 ] && [ -n "$size" ] || fail "The list of versions at ${FROM#https://} doesn${APOS}t make sense." "That${APOS}s our mistake, not yours. Please try again later."
 
   if [ -n "$HERE" ] && ! older "$HERE" "$VERSION" && [ -z "$FORCE" ]; then
     line "$OK" "$NAME" "$HERE" "already the newest" ""; SOURCE=$APP; FRESH=""; return
   fi
-  get "$FROM/$file" "$TMP/app.tar.gz" & pid=$!
-  progress $pid "$TMP/app.tar.gz" "$size" || fail "The download didn${APOS}t finish." "Run this again to start over."
-  [ "$(sha "$TMP/app.tar.gz")" = "$sum" ] || fail "The download isn${APOS}t what it should be, so nothing was installed." "Please try again. If it keeps happening, something is changing it on the way."
-  mkdir "$TMP/new" && tar -xzf "$TMP/app.tar.gz" -C "$TMP/new" 2>>"$LOG" || fail "The download couldn${APOS}t be unpacked."
-  if [ $SYSTEM = linux ]; then SOURCE="$TMP/new/orson-code"; else SOURCE="$TMP/new/$NAME.app"; fi; FRESH=1
+  get "$FROM/$file" "$SCRATCH/app.tar.gz" & pid=$!
+  progress $pid "$SCRATCH/app.tar.gz" "$size" || fail "The download didn${APOS}t finish." "Run this again to start over."
+  [ "$(sha "$SCRATCH/app.tar.gz")" = "$sum" ] || fail "The download isn${APOS}t what it should be, so nothing was installed." "Please try again. If it keeps happening, something is changing it on the way."
+  mkdir "$SCRATCH/new" && tar -xzf "$SCRATCH/app.tar.gz" -C "$SCRATCH/new" 2>>"$LOG" || fail "The download couldn${APOS}t be unpacked."
+  if [ $SYSTEM = linux ]; then SOURCE="$SCRATCH/new/orson-code"; else SOURCE="$SCRATCH/new/$NAME.app"; fi; FRESH=1
   [ "$(id_at "$SOURCE")" = "$ID" ] && { [ $SYSTEM = linux ] || codesign --verify --deep --strict "$SOURCE" 2>>"$LOG"; } || fail "The app in the download is damaged, so nothing was installed."
   if [ -n "$HERE" ] && [ "$HERE" != "$VERSION" ]; then line "$NEW" "$NAME" "$HERE $TO $VERSION" "downloaded and checked" ""; else line "$OK" "$NAME" "$VERSION" "downloaded and checked" ""; fi
 }
@@ -572,10 +573,10 @@ check_agents() {
   row_start
   row_add claude "Claude Code"; row_add codex "Codex"; row_add antigravity "Antigravity"; row_add grok "Grok Build"; row_add muse "Muse Code"; row_add devin "Devin"; row_add opencode "OpenCode"; row_add hermes "Hermes Agent"; row_add local "Local models"; row_add vm "Throwaway VMs"
   A=$N; local i=0; while [ $i -lt $N ]; do A_ID[$i]=""; A_NAME[$i]=""; A_STATE[$i]=""; A_VER[$i]=""; A_NEW[$i]=""; A_CMD[$i]=""; A_UPDATE[$i]=""; i=$((i + 1)); done
-  : >"$TMP/agents"
+  : >"$SCRATCH/agents"
   # Orson looks for them itself, so this list is what the app will see.
-  apart 60 "$(command_in "$SOURCE")" check </dev/null >"$TMP/agents" 2>>"$LOG" & JOB=$!
-  watch_rows $JOB "$TMP/agents" take_agents; JOB=""
+  apart 60 "$(command_in "$SOURCE")" check </dev/null >"$SCRATCH/agents" 2>>"$LOG" & JOB=$!
+  watch_rows $JOB "$SCRATCH/agents" take_agents; JOB=""
 }
 # Ubuntu has a rule for bubblewrap, but doesn't turn it on. It lets it make a sandbox, and nothing in one gets more rights.
 has_rule() { [ -d /etc/apparmor.d ] && [ "$PACKAGES" = apt ]; }
@@ -728,16 +729,16 @@ tilde() { local d=${1%/*}; case "$d" in "$HOME"/*) CUT="~${d#"$HOME"}" ;; "$HOME
 # Out of sight and without a terminal of its own, so nothing can ask questions behind the spinner.
 quietly() { # command, words
   local status
-  : >"$TMP/out"
+  : >"$SCRATCH/out"
   if command -v setsid >/dev/null 2>&1; then
     # In the background it doesn't split off, so its number is that of the group as well.
-    setsid /bin/bash -c "$1" </dev/null >"$TMP/out" 2>&1 & JOB=$!; JOB_GROUP=$JOB
+    setsid /bin/bash -c "$1" </dev/null >"$SCRATCH/out" 2>&1 & JOB=$!; JOB_GROUP=$JOB
   elif command -v perl >/dev/null 2>&1; then
-    perl -MPOSIX=setsid -e 'setsid(); exec @ARGV or exit 127' /bin/bash -c "$1" </dev/null >"$TMP/out" 2>&1 & JOB=$!; JOB_GROUP=$JOB
-  else /bin/bash -c "$1" </dev/null >"$TMP/out" 2>&1 & JOB=$!; fi
+    perl -MPOSIX=setsid -e 'setsid(); exec @ARGV or exit 127' /bin/bash -c "$1" </dev/null >"$SCRATCH/out" 2>&1 & JOB=$!; JOB_GROUP=$JOB
+  else /bin/bash -c "$1" </dev/null >"$SCRATCH/out" 2>&1 & JOB=$!; fi
   turn $JOB "$2"; status=$?
   JOB=""; JOB_GROUP=""
-  { printf '\n$ %s\n' "$1"; cat "$TMP/out"; } >>"$LOG"
+  { printf '\n$ %s\n' "$1"; cat "$SCRATCH/out"; } >>"$LOG"
   return $status
 }
 openly() { # command
@@ -748,13 +749,13 @@ openly() { # command
   stty sane <&3 2>/dev/null; printf '%s\n  %s%s%s\n' "$R" "$G" "$rule" "$R"
   return $status
 }
-last_words() { tr '\r' '\n' <"$TMP/out" | sed -E $'s/\033\\[[0-9;?]*[A-Za-z]//g' | grep -v '^[[:space:]]*$' | tail -3; }
+last_words() { tr '\r' '\n' <"$SCRATCH/out" | sed -E $'s/\033\\[[0-9;?]*[A-Za-z]//g' | grep -v '^[[:space:]]*$' | tail -3; }
 # How one of them is now, going by Orson.
 look_again() { # id, words
   STATE=""; NOW=""; NOTE=""; SIGN=""
-  apart 45 "$(command_in "$APP")" check "$1" </dev/null >"$TMP/again" 2>>"$LOG" & JOB=$!
+  apart 45 "$(command_in "$APP")" check "$1" </dev/null >"$SCRATCH/again" 2>>"$LOG" & JOB=$!
   turn $JOB "$2"; JOB=""
-  IFS=$US read -r _ _ STATE NOW _ NOTE SIGN _ <"$TMP/again"
+  IFS=$US read -r _ _ STATE NOW _ NOTE SIGN _ <"$SCRATCH/again"
 }
 DONE_ANY=""
 wrapped() { if can_wrap; then BLOCKED=""; line "$OK" "bubblewrap" "" "can keep agents in" ""; else line "$BAD" "bubblewrap" "" "is still blocked" ""; FAILED=1; fi; }
@@ -854,8 +855,8 @@ main() {
   set_up_terminal
   trap clean_up EXIT; trap stopped INT TERM HUP
   [ "$(id -u)" != 0 ] || fail "Please run this without sudo." "It installs for you, not for the whole computer, and asks if it ever needs more."
-  TMP=$(mktemp -d "${TMPDIR:-/tmp}/orson-install.XXXXXX") || fail "There${APOS}s no room for temporary files."
-  if [ -n "$CHECK" ]; then LOG="$TMP/log"; else if [ $SYSTEM = mac ]; then LOG="$HOME/Library/Logs/$NAME/install.log"; else LOG="${XDG_STATE_HOME:-$HOME/.local/state}/orson-code/install.log"; fi; mkdir -p "${LOG%/*}" 2>/dev/null && : >"$LOG" 2>/dev/null || LOG="$TMP/log"; fi
+  SCRATCH=$(mktemp -d "${TMPDIR:-/tmp}/orson-install.XXXXXX") || fail "There${APOS}s no room for temporary files."
+  if [ -n "$CHECK" ]; then LOG="$SCRATCH/log"; else if [ $SYSTEM = mac ]; then LOG="$HOME/Library/Logs/$NAME/install.log"; else LOG="${XDG_STATE_HOME:-$HOME/.local/state}/orson-code/install.log"; fi; mkdir -p "${LOG%/*}" 2>/dev/null && : >"$LOG" 2>/dev/null || LOG="$SCRATCH/log"; fi
   USER_PATH=$PATH
   # Where makers' installers tend to put things. New ones aren't in this terminal's PATH yet.
   export PATH="$PATH:$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.grok/bin" NONINTERACTIVE=1 CODEX_NON_INTERACTIVE=1 HOMEBREW_NO_ENV_HINTS=1

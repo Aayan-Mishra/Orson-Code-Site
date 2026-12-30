@@ -1,6 +1,6 @@
 export const SITE = "https://orson.aayanmishra.com";
 /** The version people get when they install it today. Raise it once a new one is on GitHub: the docs for what's new in it show up by themselves. */
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 export const REPO = "https://github.com/Aayan-Mishra/Orson-Code";
 /** How each system installs it, where the command goes, and what it needs. */
 export const SYSTEMS = {
